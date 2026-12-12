@@ -1,0 +1,3 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Your refund is on its way{% endblock %}
+{% block body %}<p>We've refunded <strong>{{ amount }}</strong> for payment {{ reference }} ({{ reason }}). Depending on your bank or mobile money provider it can take a few working days to appear.</p>{% endblock %}

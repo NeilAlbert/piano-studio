@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Complete payment to confirm{% endblock %}
+{% block body %}<p>We're holding {% if count == 1 %}this lesson{% else %}these {{ count }} lessons{% endif %} for you{% if hold_until %} until <strong>{{ hold_until }}</strong>{% endif %}. Pay online to confirm — after that the time is released for other students.</p>{% include "notifications/email/_lessons.html" %}{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="Pay now" %}{% endblock %}

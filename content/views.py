@@ -91,6 +91,9 @@ def contact(request):
         message = form.save(commit=False)
         message.ip_hash = ip_hash(request)
         message.save()
+        from notifications.events import contact_message
+
+        contact_message(message)
         logger.info("contact message received", extra={"contact_message_id": message.pk})
     # Same response either way, so bots learn nothing. Redirect so a refresh can't resend.
     return redirect(f"{request.path}?sent=1")

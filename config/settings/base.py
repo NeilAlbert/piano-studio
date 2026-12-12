@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "students",
     "billing",
     "bookings",
+    "notifications",
     "core",
 ]
 
@@ -140,6 +141,8 @@ USE_TZ = True  # the database always stores UTC
 TIME_ZONE = STUDIO_TIME_ZONE  # display zone for templates and forms
 USE_I18N = True
 STUDIO_NAME = env("STUDIO_NAME", "Piano Studio")
+# Public address of the site, used for links in emails (no trailing slash).
+SITE_URL = env("SITE_URL", "http://localhost:8000").rstrip("/")
 ACCOUNT_EMAIL_SUBJECT_PREFIX = f"[{STUDIO_NAME}] "
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"{STUDIO_NAME} <no-reply@localhost>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL

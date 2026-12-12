@@ -18,6 +18,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "min_notice_hours",
                     "slot_step_minutes",
                     "payment_hold_minutes",
+                    "reminder_hours",
                 ]
             },
         ),

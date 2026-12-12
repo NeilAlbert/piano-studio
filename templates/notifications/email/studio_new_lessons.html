@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}New booking{% endblock %}
+{% block body %}<p>{{ lesson.student }} is booked in:</p>{% include "notifications/email/_lessons.html" %}{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="Open booking" %}{% endblock %}

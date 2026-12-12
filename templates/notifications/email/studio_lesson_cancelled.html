@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Lesson cancelled by the family{% endblock %}
+{% block body %}{% include "notifications/email/_lessons.html" %}{% if reason %}<p><strong>Reason:</strong> {{ reason }}</p>{% endif %}{% if refund_due %}<p>A refund request is waiting for approval in the admin.</p>{% endif %}{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="Open booking" %}{% endblock %}

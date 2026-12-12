@@ -1,6 +1,6 @@
 # Piano Studio (Django)
 
-Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–5 done** (skeleton, accounts & roles, catalog & public pages, scheduling, bookings, Paystack payments).
+Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–6 done** (skeleton, accounts & roles, catalog & public pages, scheduling, bookings, Paystack payments, email notifications).
 
 ## Run locally (Windows, PowerShell)
 
@@ -17,10 +17,20 @@ Open http://127.0.0.1:8000/ for the site and http://127.0.0.1:8000/admin/ for th
 
 ## Scheduled jobs
 
-| Command | How often | What |
-|---|---|---|
-| `python manage.py release_expired_holds` | every 5 minutes | Frees time slots held by online bookings that weren't paid in time (bookings also do this themselves) |
-| `python manage.py reconcile_payments` | every 15 minutes | Re-checks recent pending payments with Paystack in case a webhook was missed |
+Run `python manage.py run_scheduled_jobs` every 5 minutes (one cron job; `render.yaml` sets it up). It runs:
+
+| Command | What |
+|---|---|
+| `release_expired_holds` | Frees time slots held by online bookings that weren't paid in time |
+| `reconcile_payments` | Re-checks recent pending payments with Paystack in case a webhook was missed |
+| `send_reminders` | Emails a reminder before each confirmed lesson (hours set in Site settings, default 24) |
+| `process_notifications` | Sends queued emails and retries failed ones (up to 5 tries, with growing gaps) |
+
+## Email
+
+Emails go out straight after the booking/payment change that caused them, through the outbox (Admin → Notifications shows every email and lets you retry). Families get: confirmation, "please pay" for online bookings, cancellation, moved lesson, released hold, payment receipt, refund sent, and reminders. The instructor gets new bookings and family cancellations/moves; admins get refund requests; the studio contact address gets website messages.
+
+Production: set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, and `DEFAULT_FROM_EMAIL` (an address verified in Brevo, ideally on your own domain with SPF/DKIM set up). `EMAIL_PROVIDER=smtp` with `EMAIL_HOST` etc. also works. Without a provider, emails are written to the log.
 
 ## Paystack
 
@@ -53,6 +63,7 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `students/` | `Student` (adult's own profile or a child), parent links, private instructor notes, children pages |
 | `bookings/` | `Booking`, `BookingSeries`, all booking rules in `services.py`, booking/list/detail/move/cancel pages, instructor bookings list |
 | `billing/` | Packages and credits (`credits.py`), Paystack client (`paystack.py`), checkout/verify/fulfil/refunds (`payments.py`), webhook, receipts, payment history |
+| `notifications/` | Email outbox with retries (`outbox.py`), who-gets-what (`events.py`), reminders, templates in `templates/notifications/email/` |
 | `core/` | `/healthz`, rate-limit helper, template context |
 | `templates/`, `static/` | Base layout. `styles.css` is copied from the PHP site |
 | `render.yaml` | Render Blueprint for staging (web service + Postgres), not deployed yet |
@@ -70,6 +81,8 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `SECURE_HSTS_SECONDS` | no | default 3600; raise to 31536000 once the domain is stable |
 | `TRUSTED_PROXY_COUNT` | yes | proxies in front of the app (Render: 1), so rate limits see real client IPs |
 | `PAYSTACK_SECRET_KEY` | for online payment | `sk_test_…` on staging, `sk_live_…` only in production |
-| `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | for real email | without them, emails are written to the service log |
+| `SITE_URL` | yes | public address used for links in emails, e.g. `https://yourdomain` |
+| `EMAIL_PROVIDER` | for real email | `brevo` (then `BREVO_API_KEY`) or `smtp` (then `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`) |
+| `DEFAULT_FROM_EMAIL` | for real email | sender address, verified with your provider |
 
 Accounts: sign-up needs email verification. Signing up as student or parent is self-service; instructor and admin roles are set by an admin. The Admin role gets full Django admin access. Users imported from the PHP site keep their passwords (see `accounts/hashers.py`).

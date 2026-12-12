@@ -22,8 +22,13 @@ SECURE_HSTS_PRELOAD = False
 # HSTS preload is a long-term, hard-to-undo commitment; opt in deliberately later.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
-# Outgoing email over SMTP (Phase 6 swaps this for an API provider through django-anymail).
-if env("EMAIL_HOST", ""):
+# Outgoing email. EMAIL_PROVIDER: "brevo" (recommended, API key), "smtp", or unset (emails go to the log).
+EMAIL_PROVIDER = env("EMAIL_PROVIDER", "").lower()
+if EMAIL_PROVIDER == "brevo":
+    INSTALLED_APPS = [*INSTALLED_APPS, "anymail"]  # noqa: F405
+    EMAIL_BACKEND = "anymail.backends.brevo.EmailBackend"
+    ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY")}
+elif EMAIL_PROVIDER == "smtp":
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = env("EMAIL_HOST")
     EMAIL_PORT = int(env("EMAIL_PORT", "587"))
@@ -31,5 +36,6 @@ if env("EMAIL_HOST", ""):
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
     EMAIL_USE_TLS = env("EMAIL_USE_TLS", "true").lower() == "true"
 else:
-    # No mail server configured yet: emails go to the service log so sign-ups can still be verified by hand.
+    # No provider yet: emails are written to the service log so sign-ups can still be verified by hand.
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_TIMEOUT = 20

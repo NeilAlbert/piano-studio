@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Your reserved time was released{% endblock %}
+{% block body %}<p>Payment for this lesson wasn't completed in time, so the slot was released for other students. You haven't been charged.</p>{% include "notifications/email/_lessons.html" %}{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=book_url label="Book again" %}{% endblock %}

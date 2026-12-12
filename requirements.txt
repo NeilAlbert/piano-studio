@@ -6,3 +6,4 @@ gunicorn>=23
 python-dotenv>=1.2
 django-allauth>=65.4,<66
 bcrypt>=4.2
+django-anymail[brevo]>=15,<16

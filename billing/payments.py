@@ -21,6 +21,7 @@ from django.utils import timezone
 from accounts.models import User
 from catalog.models import Package
 from content.models import SiteSettings
+from notifications import events
 
 from . import credits, paystack
 from .models import PackagePurchase, Payment, Refund
@@ -192,6 +193,7 @@ def confirm(reference: str, now: datetime | None = None) -> Payment | None:
         payment.problem = ""
         payment.save()
         _fulfil(payment, now)
+        events.payment_received(payment)
     logger.info("payment confirmed", extra={"payment_id": payment.pk})
     return payment
 
@@ -226,6 +228,7 @@ def _fulfil(payment: Payment, now: datetime) -> None:
 
     # Lock order matches booking changes (instructor first, then lessons) to avoid deadlocks.
     lessons = _lessons_paid_by(payment)
+    confirmed = []
     instructor_ids = set(lessons.values_list("instructor_id", flat=True))
     list(User.objects.select_for_update().filter(pk__in=instructor_ids).order_by("pk"))
     for lesson in lessons.select_for_update().select_related("instructor"):
@@ -234,6 +237,7 @@ def _fulfil(payment: Payment, now: datetime) -> None:
             lesson.payment_status = Booking.PaymentStatus.PAID
             lesson.hold_expires_at = None
             lesson.save()
+            confirmed.append(lesson)
             continue
         released = lesson.status == Booking.Status.CANCELLED and lesson.cancelled_by_id is None
         if released:
@@ -248,6 +252,7 @@ def _fulfil(payment: Payment, now: datetime) -> None:
                 lesson.cancellation_reason = ""
                 lesson.hold_expires_at = None
                 lesson.save()
+                confirmed.append(lesson)
                 continue
         lesson.payment_status = Booking.PaymentStatus.PAID
         lesson.save(update_fields=["payment_status", "updated_at"])
@@ -259,6 +264,7 @@ def _fulfil(payment: Payment, now: datetime) -> None:
             else "Lesson was already paid"
         )
         _refund_request(payment, lesson, lesson.amount, reason, actor=None)
+    events.lessons_confirmed(confirmed)
 
 
 def _refund_request(payment: Payment, booking, amount, reason: str, actor) -> Refund:
@@ -268,6 +274,7 @@ def _refund_request(payment: Payment, booking, amount, reason: str, actor) -> Re
     refund = Refund.objects.create(
         payment=payment, booking=booking, amount=amount, reason=reason[:255], created_by=actor
     )
+    events.refund_requested(refund)
     logger.info("refund requested", extra={"refund_id": refund.pk, "reason": reason})
     return refund
 
@@ -337,6 +344,7 @@ def complete_refund(refund: Refund, now: datetime | None = None, note: str = "")
         refund.save()
         if refund.booking_id:
             Booking.objects.filter(pk=refund.booking_id).update(payment_status=Booking.PaymentStatus.REFUNDED)
+        events.refund_processed(refund)
     return refund
 
 

@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Lesson moved{% endblock %}
+{% block body %}<p>This lesson has moved from {{ old_when }} to:</p>{% include "notifications/email/_lessons.html" %}{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="View lesson" %}{% endblock %}

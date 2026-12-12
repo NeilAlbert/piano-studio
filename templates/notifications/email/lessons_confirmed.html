@@ -1,0 +1,5 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}{% if count == 1 %}Your lesson is confirmed{% else %}Your {{ count }} weekly lessons are confirmed{% endif %}{% endblock %}
+{% block body %}<p>Great news — see you at the piano!</p>{% include "notifications/email/_lessons.html" %}
+<p>Need to change something? You can cancel or move a lesson up to {{ site.cancellation_policy_hours }} hours before it starts.</p>{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="View lesson" %}{% endblock %}

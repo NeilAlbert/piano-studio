@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}New website message{% endblock %}
+{% block body %}<p><strong>{{ sender }}</strong> ({{ email }}{% if phone %}, {{ phone }}{% endif %})</p><p><strong>{{ subject }}</strong></p><p style="white-space:pre-line;">{{ message }}</p>{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=admin_url label="Open in admin" %}{% endblock %}

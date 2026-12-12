@@ -14,6 +14,9 @@ class SiteSettings(models.Model):
     min_notice_hours = models.PositiveSmallIntegerField(
         default=2, help_text="How far ahead a lesson must be booked. 0 allows any future time."
     )
+    reminder_hours = models.PositiveSmallIntegerField(
+        default=24, help_text="Email a reminder this many hours before each lesson. 0 turns reminders off."
+    )
     payment_hold_minutes = models.PositiveSmallIntegerField(
         default=30, help_text="How long an unpaid online booking holds its time slot before it is released."
     )

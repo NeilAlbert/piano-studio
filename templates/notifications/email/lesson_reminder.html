@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Lesson coming up{% endblock %}
+{% block body %}<p>A friendly reminder about your next lesson:</p>{% include "notifications/email/_lessons.html" %}<p>See you soon!</p>{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=lesson.url label="View lesson" %}{% endblock %}

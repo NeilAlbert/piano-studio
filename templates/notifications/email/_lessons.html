@@ -1,0 +1,3 @@
+<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:12px 0;border:1px solid #e8e0d4;border-radius:10px;">
+{% for l in lessons|default:"" %}<tr><td style="padding:10px 14px;{% if not forloop.last %}border-bottom:1px solid #e8e0d4;{% endif %}"><strong>{{ l.when }}–{{ l.until }}</strong><br>{{ l.name }} · {{ l.student }}</td></tr>{% empty %}<tr><td style="padding:10px 14px;"><strong>{{ lesson.when }}–{{ lesson.until }}</strong><br>{{ lesson.name }} · {{ lesson.student }}</td></tr>{% endfor %}
+</table>

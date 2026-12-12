@@ -1,0 +1,4 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Refund waiting for approval{% endblock %}
+{% block body %}<p>A refund of <strong>{{ amount }}</strong> on payment {{ reference }} needs your approval.</p><p><strong>Why:</strong> {{ reason }}</p><p>No money moves until you send it from the admin.</p>{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=admin_url label="Review refund" %}{% endblock %}

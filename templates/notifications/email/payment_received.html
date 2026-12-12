@@ -1,0 +1,9 @@
+{% extends "notifications/email/_base.html" %}
+{% block heading %}Payment received — thank you!{% endblock %}
+{% block body %}<table role="presentation" cellpadding="4" cellspacing="0" style="margin:10px 0;">
+<tr><td style="color:#8a817c;">Amount</td><td><strong>{{ amount }}</strong></td></tr>
+<tr><td style="color:#8a817c;">For</td><td>{{ description }}</td></tr>
+<tr><td style="color:#8a817c;">Reference</td><td>{{ reference }}</td></tr>
+<tr><td style="color:#8a817c;">Date</td><td>{{ paid_at }}</td></tr>
+</table>{% endblock %}
+{% block button %}{% include "notifications/email/_button.html" with url=receipt_url label="View receipt" %}{% endblock %}

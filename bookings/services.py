@@ -25,6 +25,7 @@ from billing import credits
 from billing.models import PackagePurchase
 from catalog.models import LessonType
 from content.models import SiteSettings
+from notifications import events
 from scheduling.slots import is_slot_free, studio_instructor, studio_tz
 from students.access import can_manage_student, is_staff_role
 from students.models import Student
@@ -101,14 +102,21 @@ def release_expired_holds(instructor: User | None = None, now: datetime | None =
     expired = Booking.objects.filter(status=Booking.Status.PENDING, hold_expires_at__lte=now)
     if instructor is not None:
         expired = expired.filter(instructor=instructor)
-    count = expired.update(
-        status=Booking.Status.CANCELLED,
-        cancelled_at=now,
-        cancellation_reason="Payment wasn't completed in time, so the slot was released.",
-        updated_at=now,
-    )
-    if count:
-        logger.info("released %s expired booking holds", count)
+    released = list(expired.select_related("student", "lesson_type"))
+    if not released:
+        return 0
+    with transaction.atomic():
+        count = Booking.objects.filter(
+            pk__in=[b.pk for b in released], status=Booking.Status.PENDING, hold_expires_at__lte=now
+        ).update(
+            status=Booking.Status.CANCELLED,
+            cancelled_at=now,
+            cancellation_reason="Payment wasn't completed in time, so the slot was released.",
+            updated_at=now,
+        )
+        for booking in released:
+            events.booking_released(booking)
+    logger.info("released %s expired booking holds", count)
     return count
 
 
@@ -194,6 +202,10 @@ def book(
                 site=site,
                 now=now,
             )
+            if booking.status == Booking.Status.CONFIRMED:
+                events.lessons_confirmed([booking])
+            else:
+                events.lessons_reserved([booking])
     except IntegrityError as exc:
         raise _overlap_guard(exc) from exc
     logger.info("booking created", extra={"booking_id": booking.pk, "user_id": user.pk})
@@ -247,8 +259,9 @@ def book_series(
                 weeks=weeks,
                 booked_by=user,
             )
+            created = []
             for occurrence in starts:
-                _create(
+                lesson = _create(
                     user=user,
                     student=student,
                     lesson_type=lesson_type,
@@ -261,6 +274,11 @@ def book_series(
                     site=site,
                     now=now,
                 )
+                created.append(lesson)
+            if created[0].status == Booking.Status.CONFIRMED:
+                events.lessons_confirmed(created)
+            else:
+                events.lessons_reserved(created)
     except IntegrityError as exc:
         raise _overlap_guard(exc) from exc
     logger.info("booking series created", extra={"series_id": series.pk, "user_id": user.pk, "weeks": weeks})
@@ -311,6 +329,7 @@ def cancel(*, user: User, booking: Booking, reason: str = "", now: datetime | No
             from billing.payments import request_refund_for_cancelled
 
             request_refund_for_cancelled(booking, actor=user)
+        events.booking_cancelled(booking, by=user)
     logger.info("booking cancelled", extra={"booking_id": booking.pk, "user_id": user.pk})
     return booking
 
@@ -327,12 +346,14 @@ def reschedule(*, user: User, booking: Booking, new_start: datetime, now: dateti
             duration = booking.duration_minutes
             if not is_slot_free(booking.instructor, new_start, duration, now=now, exclude_booking_id=booking.pk):
                 raise BookingError("That time isn't available. Please choose another time.")
+            old_start = booking.start_at
             booking.start_at = new_start
             booking.end_at = new_start + timedelta(minutes=duration)
             booking.reschedule_count += 1
             booking.rescheduled_at = now
             booking.reminder_sent_at = None
             booking.save()
+            events.booking_moved(booking, old_start, by=user)
     except IntegrityError as exc:
         raise _overlap_guard(exc) from exc
     logger.info("booking rescheduled", extra={"booking_id": booking.pk, "user_id": user.pk})
