@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Lessons & programs · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Programs</span>
+      <h1>Find your program</h1>
+      <p class="lead">Every student is different. Pick the track that fits your age, level and goals — then book a trial to try it out.</p>
+    </div>
+
+    {% for p in programs %}
+      <div class="card" id="program-{{ p.pk }}" style="margin-bottom:1.5rem">
+        <div class="panel-head">
+          <h2 style="margin:0">{{ p.name }}</h2>
+          <div>
+            <span class="badge badge-confirmed">{{ p.get_level_display }}</span>
+            <span class="badge badge-pending">{{ p.get_age_group_display }}</span>
+            <span class="badge badge-completed">{{ p.get_format_display }}</span>
+          </div>
+        </div>
+        <p>{{ p.description }}</p>
+        {% if p.target_student %}<p style="color:var(--muted);font-size:.92rem">Ideal for: {{ p.target_student }}</p>{% endif %}
+
+        {% if p.lesson_types.all %}
+        <div class="grid grid-3" style="margin:1.2rem 0">
+          {% for lt in p.lesson_types.all %}
+            <div style="border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem">
+              <strong>{{ lt.name }}</strong>
+              <div style="color:var(--muted);font-size:.88rem;margin:.2rem 0 .5rem">{{ lt.duration_minutes }} minutes</div>
+              <div class="price" style="font-size:1.3rem">{% money lt.price %}</div>
+              {% if lt.is_trial %}<span class="badge badge-confirmed">Trial price</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if p.feature_list %}
+          <ul class="feature-list">{% for f in p.feature_list %}<li>{{ f }}</li>{% endfor %}</ul>
+        {% endif %}
+
+        <a class="btn btn-primary" href="{% url 'accounts:dashboard' %}">Book this program</a>
+      </div>
+    {% empty %}
+      <div class="empty">Programs are being updated. Please check back soon or <a href="{% url 'content:contact' %}">contact the studio</a>.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

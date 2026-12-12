@@ -7,13 +7,13 @@ pytestmark = pytest.mark.django_db
 
 
 def test_home_page_renders(client):
-    response = client.get(reverse("core:home"))
+    response = client.get(reverse("content:home"))
     assert response.status_code == 200
     assert b"Piano" in response.content
 
 
 def test_home_rejects_post(client):
-    assert client.post(reverse("core:home")).status_code == 405
+    assert client.post(reverse("content:home")).status_code == 405
 
 
 def test_healthz_reports_ok(client):
@@ -30,7 +30,7 @@ def test_admin_requires_login(client):
 
 
 def test_security_headers(client):
-    response = client.get(reverse("core:home"))
+    response = client.get(reverse("content:home"))
     assert response["X-Frame-Options"] == "DENY"
     assert response["X-Content-Type-Options"] == "nosniff"
 

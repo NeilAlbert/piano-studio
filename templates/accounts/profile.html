@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My profile · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>My profile</h1>
+      <p class="hint">Signed in as {{ user.email }} · {{ user.get_role_display }}</p>
+      <form method="post" class="form-grid" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Save profile</button>
+      </form>
+      <p class="auth-foot">
+        <a href="{% url 'account_change_password' %}">Change password</a> ·
+        <a href="{% url 'account_email' %}">Email addresses</a> ·
+        <a href="{% url 'accounts:dashboard' %}">Back to dashboard</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

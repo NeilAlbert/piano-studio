@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Testimonials · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Testimonials</span>
+      <h1>Student &amp; parent stories</h1>
+      <p class="lead">Every review below is from a real student or parent at the studio.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for t in testimonials %}{% include "content/_testimonial.html" %}{% empty %}
+        <div class="empty">No testimonials published yet — be the first to share your experience!</div>
+      {% endfor %}
+    </div>
+    <div class="panel" style="margin-top:2.5rem;text-align:center">
+      <h2>Studied here too?</h2>
+      <p>Your story helps the next student take the leap. Send your testimonial through the contact page and the instructor will review it for publication.</p>
+      <a class="btn btn-primary" href="{% url 'content:contact' %}">Send a testimonial</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

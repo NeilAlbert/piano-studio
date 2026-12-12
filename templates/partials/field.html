@@ -1,0 +1,15 @@
+<div class="field{% if field.errors %} has-error{% endif %}">
+  {% if field.widget_type == "radioselect" %}
+    <span class="label" id="{{ field.auto_id }}_label"><strong>{{ field.label }}</strong></span>
+    <div class="role-pick" role="radiogroup" aria-labelledby="{{ field.auto_id }}_label">
+      {% for radio in field %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+    </div>
+  {% elif field.widget_type == "checkbox" %}
+    <label class="checkline">{{ field }} <span>{{ field.label }}</span></label>
+  {% else %}
+    {{ field.label_tag }}
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="hint">{{ field.help_text|safe }}</div>{% endif %}
+  {% for error in field.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+</div>

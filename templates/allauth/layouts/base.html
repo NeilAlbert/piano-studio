@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% comment %}Every allauth page (sign in, sign up, reset, verify, email/password management) renders inside the site layout as a card.{% endcomment %}
+{% block title %}{% block head_title %}{% endblock head_title %} · {{ STUDIO_NAME }}{% endblock title %}
+{% block main %}
+<section class="section">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      {% block content %}{% endblock content %}
+    </div>
+  </div>
+</section>
+{% endblock main %}

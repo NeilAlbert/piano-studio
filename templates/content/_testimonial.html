@@ -1,0 +1,5 @@
+<div class="card testimonial">
+  <div class="stars" aria-label="{{ t.rating }} out of 5 stars">{% for _ in ""|center:t.rating %}★{% endfor %}{% for _ in ""|center:t.empty_stars %}☆{% endfor %}</div>
+  <blockquote>“{{ t.testimonial }}”</blockquote>
+  <div class="who">{{ t.student_name }}{% if t.designation %}<small>{{ t.designation }}</small>{% endif %}</div>
+</div>

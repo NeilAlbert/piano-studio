@@ -6,7 +6,7 @@ services:
     runtime: python
     plan: starter
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    preDeployCommand: python manage.py migrate --noinput
+    preDeployCommand: python manage.py migrate --noinput && python manage.py createcachetable
     startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
     healthCheckPath: /healthz
     envVars:
@@ -20,6 +20,16 @@ services:
         value: piano-studio.onrender.com
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         value: https://piano-studio.onrender.com
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: TRUSTED_PROXY_COUNT  # Render's load balancer; check client IPs in logs after first deploy
+        value: "1"
       - key: STUDIO_TIME_ZONE
         value: Africa/Accra
       - key: DATABASE_URL

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}About {{ site.instructor_name }} · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <span class="eyebrow">About</span>
+        <h1>{{ site.instructor_name }}</h1>
+        <p class="lead">{{ site.instructor_title }} · {{ site.instructor_location }}</p>
+        {% if site.bio %}<p>{{ site.bio|linebreaksbr }}</p>{% endif %}
+        {% if site.philosophy %}
+          <h2 style="margin-top:2rem">Teaching philosophy</h2>
+          <p>{{ site.philosophy|linebreaksbr }}</p>
+        {% endif %}
+        {% if site.approach %}
+          <h2 style="margin-top:2rem">Teaching approach</h2>
+          <p>{{ site.approach|linebreaksbr }}</p>
+        {% endif %}
+      </div>
+      <div>
+        {% if site.credential_list or site.experience_list %}
+        <div class="card">
+          <h3>Qualifications &amp; experience</h3>
+          <ul class="feature-list">
+            {% for item in site.credential_list %}<li>{{ item }}</li>{% endfor %}
+            {% for item in site.experience_list %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+        <div class="card">
+          <h3>Who I teach</h3>
+          <ul class="feature-list">
+            <li>Children from age 5 — playful, structured first lessons</li>
+            <li>Teens working toward ABRSM / Trinity grades</li>
+            <li>Adults returning to the piano or starting fresh</li>
+            <li>Online or in-person — whatever fits your week</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="{% url 'accounts:dashboard' %}">Book a trial lesson</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

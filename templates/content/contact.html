@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Contact · {{ STUDIO_NAME }}{% endblock %}
+{% block meta_description %}Get in touch about piano lessons — ask a question, request a call-back or send a testimonial. Replies usually within one working day.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:start">
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">Contact</span>
+          <h1>Let's talk piano</h1>
+          <p class="lead">Questions about programs, scheduling or payments? Send a message and I'll reply personally.</p>
+        </div>
+        <div class="card">
+          <h3>Studio details</h3>
+          <ul class="feature-list">
+            <li><strong>Email:</strong> {{ site.contact_email }}</li>
+            {% if site.contact_phone %}<li><strong>Phone / WhatsApp:</strong> {{ site.contact_phone }}</li>{% endif %}
+            {% if site.address %}<li><strong>Location:</strong> {{ site.address }}</li>{% endif %}
+            {% if site.hours %}<li><strong>Hours:</strong> {{ site.hours }}</li>{% endif %}
+          </ul>
+          <div style="display:flex;gap:.8rem;margin-top:1rem;flex-wrap:wrap">
+            {% if site.whatsapp_digits %}<a class="btn btn-outline btn-sm" href="https://wa.me/{{ site.whatsapp_digits }}" rel="noopener" target="_blank">WhatsApp</a>{% endif %}
+            {% if site.instagram_url %}<a class="btn btn-outline btn-sm" href="{{ site.instagram_url }}" rel="noopener" target="_blank">Instagram</a>{% endif %}
+            {% if site.youtube_url %}<a class="btn btn-outline btn-sm" href="{{ site.youtube_url }}" rel="noopener" target="_blank">YouTube</a>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        {% if sent %}
+          <h2>Message sent ✓</h2>
+          <p class="lead">Thank you — your message is with the instructor and you'll get a reply soon.</p>
+          <a class="btn btn-primary" href="{% url 'content:lessons' %}">Explore lessons meanwhile</a>
+        {% else %}
+          <h2>Send a message</h2>
+          <form method="post" class="form-grid" novalidate>
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endfor %}
+            {% with field=form.name %}{% include "partials/field.html" %}{% endwith %}
+            <div class="form-grid-2">
+              {% with field=form.email %}{% include "partials/field.html" %}{% endwith %}
+              {% with field=form.phone %}{% include "partials/field.html" %}{% endwith %}
+            </div>
+            {% with field=form.subject %}{% include "partials/field.html" %}{% endwith %}
+            {% with field=form.message %}{% include "partials/field.html" %}{% endwith %}
+            <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">
+              <label for="{{ form.website.id_for_label }}">Leave this empty</label>{{ form.website }}
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Send message</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

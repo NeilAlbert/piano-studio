@@ -1,6 +1,6 @@
 # Piano Studio (Django)
 
-Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phase 0 (skeleton).**
+Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–2 done** (skeleton, accounts & roles, catalog & public pages).
 
 ## Run locally (Windows, PowerShell)
 
@@ -8,6 +8,7 @@ Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/D
 python -m venv .venv
 .venv\Scripts\pip install -r requirements-dev.txt
 .venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py seed_studio        # demo programs, prices, FAQs, testimonials
 .venv\Scripts\python manage.py createsuperuser
 .venv\Scripts\python manage.py runserver
 ```
@@ -28,8 +29,10 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | Path | What |
 |---|---|
 | `config/settings/` | `base.py` (shared), `dev.py` (local), `prod.py` (HTTPS, secure cookies, HSTS) |
-| `accounts/` | Custom `User`: email login, `role` (student / parent / instructor / admin) |
-| `core/` | Home page and `/healthz` (database check for the host) |
+| `accounts/` | Custom `User` (email login, role), `Profile`, sign-up form, role routing, legacy PHP password hasher |
+| `catalog/` | `Program`, `LessonType`, `Package` |
+| `content/` | Public pages, `SiteSettings` (single row), testimonials, FAQs, contact messages, `seed_studio` command |
+| `core/` | `/healthz`, rate-limit helper, template context |
 | `templates/`, `static/` | Base layout. `styles.css` is copied from the PHP site |
 | `render.yaml` | Render Blueprint for staging (web service + Postgres), not deployed yet |
 
@@ -44,3 +47,7 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `DATABASE_URL` | yes | Postgres connection string |
 | `STUDIO_TIME_ZONE` | no | default `Africa/Accra` |
 | `SECURE_HSTS_SECONDS` | no | default 3600; raise to 31536000 once the domain is stable |
+| `TRUSTED_PROXY_COUNT` | yes | proxies in front of the app (Render: 1), so rate limits see real client IPs |
+| `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | for real email | without them, emails are written to the service log |
+
+Accounts: sign-up needs email verification. Signing up as student or parent is self-service; instructor and admin roles are set by an admin. The Admin role gets full Django admin access. Users imported from the PHP site keep their passwords (see `accounts/hashers.py`).

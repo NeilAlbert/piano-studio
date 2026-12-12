@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Pricing · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+{% url 'accounts:dashboard' as book_url %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Pricing</span>
+      <h1>Lesson pricing</h1>
+      <p class="lead">All prices in {{ site.currency_code }}. New students start with a discounted trial lesson.</p>
+    </div>
+
+    {% if trials %}
+      <h2 style="font-size:1.3rem">Trial lessons</h2>
+      <div class="grid grid-3" style="margin-bottom:2.5rem">
+        {% for lt in trials %}
+          <div class="card card-featured">
+            <span class="tag">Trial</span>
+            <h3>{{ lt.name }}</h3>
+            <div class="price">{% money lt.price %} <small>· {{ lt.duration_minutes }} min</small></div>
+            <p style="color:var(--muted);font-size:.92rem">For {{ lt.program.get_age_group_display }} · {{ lt.program.name }}</p>
+            <a class="btn btn-accent btn-block" href="{{ book_url }}">Book trial</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2 style="font-size:1.3rem">Single lessons</h2>
+    <div class="table-wrap" style="margin-bottom:2.5rem">
+      <table class="table">
+        <thead><tr><th>Lesson</th><th>Program</th><th>Duration</th><th>Format</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+          {% for lt in singles %}
+            <tr>
+              <td><strong>{{ lt.name }}</strong></td>
+              <td>{{ lt.program.name }}</td>
+              <td>{{ lt.duration_minutes }} min</td>
+              <td>{{ lt.program.get_format_display }}</td>
+              <td><strong>{% money lt.price %}</strong></td>
+              <td><a class="btn btn-outline btn-sm" href="{{ book_url }}">Book</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">Lesson pricing is being updated.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="font-size:1.3rem">Packages — save more, learn consistently</h2>
+    <p class="lead" style="margin-bottom:1.5rem">Package credits are added to your account instantly after payment and work for any booking of the matching lesson type.</p>
+    <div class="grid grid-3">
+      {% for pkg in packages %}
+        <div class="card{% if pkg.is_best_value %} card-featured{% endif %}">
+          {% if pkg.is_best_value %}<span class="tag">Best value</span>{% endif %}
+          <h3>{{ pkg.name }}</h3>
+          <div class="price">{% money pkg.price %} <small>· {{ pkg.lesson_count }} lessons</small></div>
+          <ul class="feature-list">
+            <li>{{ pkg.lesson_type.name }} — {{ pkg.lesson_type.duration_minutes }} min each</li>
+            <li>{% money pkg.per_lesson %} per lesson{% if pkg.single_price %} <span style="color:var(--muted)">(vs {% money pkg.single_price %} single)</span>{% endif %}</li>
+            {% if pkg.savings %}<li>You save {% money pkg.savings %}</li>{% endif %}
+            <li>Credits valid {{ pkg.validity_days }} days</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="{{ book_url }}">Buy package</a>
+        </div>
+      {% empty %}
+        <div class="empty">Packages are being updated.</div>
+      {% endfor %}
+    </div>
+
+    <div class="panel" style="margin-top:2.5rem">
+      <h2>Good to know</h2>
+      <ul class="feature-list" style="margin-bottom:0">
+        <li>Cancellation is free up to {{ site.cancellation_policy_hours }} hours before a lesson — credits or refunds follow the same policy.</li>
+        <li>Payments are processed by Paystack. Card details never touch this website.</li>
+        <li>Package credits are valid for the lesson type shown and cannot be exchanged for cash.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

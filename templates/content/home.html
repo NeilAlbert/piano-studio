@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block content %}
+{% url 'accounts:dashboard' as book_url %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Piano lessons in {{ site.instructor_location }}</span>
+      <h1>Learn piano with patience, structure and joy.</h1>
+      <p class="lead">{{ site.tagline }} Online and in-person lessons for children, teens and adults — from your very first scale to grade exams.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="{{ book_url }}">Book a Lesson</a>
+        <a class="btn btn-outline btn-lg" href="{% url 'content:lessons' %}">Explore Lessons</a>
+      </div>
+      <div class="hero-meta">
+        <span>♪ 12+ years teaching</span>
+        <span>♪ ABRSM &amp; Trinity exam prep</span>
+        <span>♪ Kids · Teens · Adults</span>
+      </div>
+    </div>
+    <div class="piano-visual" aria-hidden="true">
+      <div class="keys">
+        <span></span><span class="black"></span><span></span><span class="black"></span><span></span>
+        <span></span><span class="black"></span><span></span><span class="black"></span><span></span><span class="black"></span><span></span>
+      </div>
+      <p class="piano-quote">“Every student can make music.<br><strong>Progress comes from small, consistent steps.</strong>”</p>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:center">
+      <div>
+        <span class="eyebrow">Your instructor</span>
+        <h2>{{ site.instructor_name }}</h2>
+        <p class="lead">{{ site.bio|truncatechars:320 }}</p>
+        <a class="btn btn-outline" href="{% url 'content:about' %}">More about {{ site.instructor_first_name }}</a>
+      </div>
+      {% if site.credential_list %}
+      <div class="card">
+        <h3>Credentials</h3>
+        <ul class="feature-list" style="margin-bottom:0">
+          {% for item in site.credential_list %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Why piano?</span>
+      <h2>More than an instrument</h2>
+      <p class="lead">Piano study builds discipline, confidence and creativity that reach far beyond the keyboard.</p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card"><div class="icon-badge">🧠</div><h3>Focus &amp; discipline</h3><p>Regular practice builds concentration, patience and goal-setting habits that carry into school and work.</p></div>
+      <div class="card"><div class="icon-badge">🎵</div><h3>Real musicianship</h3><p>Reading, rhythm, theory and ear training are woven into every lesson — not bolted on as homework.</p></div>
+      <div class="card"><div class="icon-badge">🌟</div><h3>Confidence to perform</h3><p>Recitals and mock exams give every student safe chances to share music and grow their stage presence.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if programs %}
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Programs</span>
+      <h2>A path for every pianist</h2>
+      <p class="lead">From first lessons to grade exams — every program is taught 1-on-1, online or in person.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for p in programs %}
+        <div class="card">
+          <span class="badge badge-confirmed">{{ p.get_level_display }} · {{ p.get_age_group_display }}</span>
+          <h3 style="margin-top:.6rem">{{ p.name }}</h3>
+          <p>{{ p.description|truncatechars:120 }}</p>
+          <a class="btn btn-ghost" href="{% url 'content:lessons' %}#program-{{ p.pk }}">View program →</a>
+        </div>
+      {% endfor %}
+    </div>
+    <p style="margin-top:1.4rem"><a class="btn btn-outline" href="{% url 'content:lessons' %}">All programs</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Booking takes about two minutes</h2>
+    </div>
+    <div class="grid grid-4 steps">
+      <div class="card"><h3>Create an account</h3><p>Sign up as a student or a parent managing several children.</p></div>
+      <div class="card"><h3>Pick a lesson</h3><p>Choose a program and duration, then pick any open slot on the calendar.</p></div>
+      <div class="card"><h3>Pay securely</h3><p>Pay with Paystack (card, mobile money) or use package credits.</p></div>
+      <div class="card"><h3>Start playing</h3><p>You get an instant confirmation and a reminder before each lesson.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if testimonials %}
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Testimonials</span>
+      <h2>What students &amp; parents say</h2>
+    </div>
+    <div class="grid grid-3">
+      {% for t in testimonials %}{% include "content/_testimonial.html" %}{% endfor %}
+    </div>
+    <p style="margin-top:1.4rem"><a class="btn btn-outline" href="{% url 'content:testimonials' %}">Read all testimonials</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% if packages %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Pricing</span>
+      <h2>Simple, honest pricing</h2>
+      <p class="lead">Trial lessons available for new students. Packages save you money on regular lessons.</p>
+    </div>
+    <div class="grid grid-3">
+      {% for pkg in packages %}
+        <div class="card{% if pkg.is_best_value %} card-featured{% endif %}">
+          {% if pkg.is_best_value %}<span class="tag">Best value</span>{% endif %}
+          <h3>{{ pkg.name }}</h3>
+          <div class="price">{% money pkg.price %} <small>· {{ pkg.lesson_count }} lessons</small></div>
+          <ul class="feature-list">
+            <li>{{ pkg.lesson_type.name }} ({{ pkg.lesson_type.duration_minutes }} min each)</li>
+            <li>{% money pkg.per_lesson %} per lesson</li>
+            {% if pkg.savings %}<li>Save {% money pkg.savings %}</li>{% endif %}
+            <li>Valid {{ pkg.validity_days }} days</li>
+          </ul>
+          <a class="btn btn-primary btn-block" href="{% url 'content:pricing' %}">See all pricing</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
+    </div>
+    {% for f in faqs %}{% include "content/_faq.html" %}{% endfor %}
+    <p style="margin-top:1.4rem"><a class="btn btn-outline" href="{% url 'content:faq' %}">All questions</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container" style="text-align:center">
+    <span class="eyebrow">Ready to start?</span>
+    <h2>Book your trial lesson today</h2>
+    <p class="lead" style="max-width:52ch;margin-inline:auto">Meet your instructor, play your first notes and get a personal learning plan — with no commitment.</p>
+    <div class="hero-ctas" style="justify-content:center">
+      <a class="btn btn-accent btn-lg" href="{{ book_url }}">Book a Lesson</a>
+      <a class="btn btn-outline btn-lg" href="{% url 'content:contact' %}">Ask a question</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

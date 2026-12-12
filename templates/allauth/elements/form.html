@@ -1,0 +1,5 @@
+{% load allauth %}
+<form method="{{ attrs.method }}" class="form-grid"{% if attrs.action %} action="{{ attrs.action }}"{% endif %} novalidate>
+    {% slot body %}{% endslot %}
+    {% slot actions %}{% endslot %}
+</form>

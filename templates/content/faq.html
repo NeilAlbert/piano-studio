@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}FAQ · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:820px">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h1>Frequently asked questions</h1>
+      <p class="lead">Can't find your answer? <a href="{% url 'content:contact' %}">Send a message</a> — you'll usually get a reply within a day.</p>
+    </div>
+    {% for f in faqs %}{% include "content/_faq.html" %}{% empty %}
+      <div class="empty">No questions published yet.</div>
+    {% endfor %}
+    <div class="panel" style="margin-top:2.5rem;text-align:center">
+      <h2>Ready to try a lesson?</h2>
+      <a class="btn btn-accent" href="{% url 'accounts:dashboard' %}">Book a trial lesson</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

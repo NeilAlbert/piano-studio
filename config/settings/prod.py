@@ -21,3 +21,15 @@ SECURE_HSTS_PRELOAD = False
 
 # HSTS preload is a long-term, hard-to-undo commitment; opt in deliberately later.
 SILENCED_SYSTEM_CHECKS = ["security.W021"]
+
+# Outgoing email over SMTP (Phase 6 swaps this for an API provider through django-anymail).
+if env("EMAIL_HOST", ""):
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = env("EMAIL_HOST")
+    EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = env("EMAIL_USE_TLS", "true").lower() == "true"
+else:
+    # No mail server configured yet: emails go to the service log so sign-ups can still be verified by hand.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
