@@ -144,6 +144,9 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = f"[{STUDIO_NAME}] "
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"{STUDIO_NAME} <no-reply@localhost>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
+# Paystack: secret key from the environment only. Test keys start with sk_test_. Empty = online payment off.
+PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY", "")
+
 # Rate limits need a cache shared by every worker process: the database cache works on any host.
 CACHES = {
     "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "django_cache"},

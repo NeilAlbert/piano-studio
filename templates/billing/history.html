@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Payments · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Payments</span>
+    <h1>Payment history</h1>
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>For</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td>{{ p.created_at|date:"j M Y, H:i" }}</td>
+                <td>{{ p.description }}</td>
+                <td>{% money p.amount %}</td>
+                <td><span class="badge badge-{% if p.status == 'successful' %}paid{% elif p.status == 'pending' %}pending{% else %}failed{% endif %}">{{ p.get_status_display }}</span>
+                  {% for r in p.refunds.all %}<br><span class="hint">Refund {% money r.amount %}: {{ r.get_status_display }}</span>{% endfor %}</td>
+                <td>{% if p.status == "successful" %}<a class="btn btn-outline btn-sm" href="{% url 'billing:receipt' p.reference %}">Receipt</a>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No payments yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

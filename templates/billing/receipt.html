@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Receipt {{ payment.reference }} · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:720px">
+    <div class="panel">
+      <div class="panel-head">
+        <div><span class="eyebrow">Receipt</span><h1 style="margin:0">{{ STUDIO_NAME }}</h1></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Print</button>
+      </div>
+      <ul class="feature-list">
+        <li><strong>Reference:</strong> {{ payment.reference }}</li>
+        <li><strong>Paid:</strong> {{ payment.paid_at|date:"j F Y, H:i" }}{% if payment.channel %} by {{ payment.channel|cut:"_" }}{% endif %}</li>
+        <li><strong>Paid by:</strong> {{ payment.user.get_full_name|default:payment.user.email }}</li>
+        <li><strong>For:</strong> {{ payment.description }}</li>
+        <li><strong>Amount:</strong> {% money payment.amount %} ({{ payment.currency }})</li>
+      </ul>
+      {% if lessons %}
+        <h2>Lessons</h2>
+        <ul class="feature-list">
+          {% for b in lessons %}<li>{{ b.start_at|date:"D j M Y, H:i" }} — {{ b.lesson_type.name }}, {{ b.student.full_name }} ({{ b.get_status_display }})</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% if refunds %}
+        <h2>Refunds</h2>
+        <ul class="feature-list">
+          {% for r in refunds %}<li>{% money r.amount %} — {{ r.reason }} — {{ r.get_status_display }}{% if r.processed_at %} {{ r.processed_at|date:"j M Y" }}{% endif %}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      <p class="hint">Payment processed securely by Paystack. {{ site.contact_email }}</p>
+    </div>
+    <p><a href="{% url 'billing:history' %}">← All payments</a></p>
+  </div>
+</section>
+{% endblock %}

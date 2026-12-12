@@ -16,14 +16,25 @@
         {% if b.series %}<li><strong>Part of:</strong> {{ b.series.weeks }} weekly lessons</li>{% endif %}
         {% if b.student_notes %}<li><strong>Your notes:</strong> {{ b.student_notes }}</li>{% endif %}
         {% if b.reschedule_count %}<li><strong>Moved</strong> {{ b.reschedule_count }} time{{ b.reschedule_count|pluralize }}</li>{% endif %}
+        {% for p in b.payments.all %}{% if p.status == "successful" %}<li><strong>Receipt:</strong> <a href="{% url 'billing:receipt' p.reference %}">{{ p.reference }}</a></li>{% endif %}{% endfor %}
+        {% if b.series %}{% for p in b.series.payments.all %}{% if p.status == "successful" %}<li><strong>Receipt:</strong> <a href="{% url 'billing:receipt' p.reference %}">{{ p.reference }}</a></li>{% endif %}{% endfor %}{% endif %}
+        {% for r in b.refunds.all %}<li><strong>Refund:</strong> {% money r.amount %} — {{ r.get_status_display }}</li>{% endfor %}
         {% if b.status == "cancelled" %}<li><strong>Cancelled</strong> {{ b.cancelled_at|date:"j M Y, H:i" }}{% if b.cancellation_reason %} — {{ b.cancellation_reason }}{% endif %}</li>{% endif %}
       </ul>
 
       {% if b.status == "pending" %}
         <div class="flash flash-warning">
           This lesson is reserved but not paid yet.{% if b.hold_expires_at %} The time is held until {{ b.hold_expires_at|time:"H:i" }} on {{ b.hold_expires_at|date:"j M" }}; after that it is released.{% endif %}
-          Online payment is being connected — it arrives with the next update.
         </div>
+        {% if b.payment_method == "paystack" and not online %}
+          <p class="hint">Online payment isn't switched on yet — please pay at the studio or contact us.</p>
+        {% elif b.payment_method == "paystack" %}
+          <form method="post" action="{% url 'billing:pay_booking' b.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-accent btn-lg">Pay {% if b.series %}for the unpaid lessons in this series{% else %}{% money b.amount %}{% endif %} now</button>
+          </form>
+          <p class="hint">You'll go to Paystack's secure page (card or mobile money) and come back here.</p>
+        {% endif %}
       {% endif %}
 
       {% if changeable %}

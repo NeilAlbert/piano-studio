@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% block title %}My packages · {{ STUDIO_NAME }}{% endblock %}
+{% load studio %}
+{% block title %}Packages · {{ STUDIO_NAME }}{% endblock %}
 {% block content %}
 <section class="section">
-  <div class="container" style="max-width:880px">
+  <div class="container" style="max-width:960px">
     <span class="eyebrow">Packages</span>
-    <h1>My packages &amp; credits</h1>
+    <h1>Packages &amp; credits</h1>
+
+    <h2>My packages</h2>
     {% for p in purchases %}
       <div class="panel">
         <div class="panel-head">
-          <h2 style="margin:0">{{ p.package.name }}</h2>
+          <h3 style="margin:0">{{ p.package.name }}</h3>
           <span class="badge badge-{% if p.status == 'active' %}confirmed{% elif p.status == 'expired' %}cancelled{% else %}completed{% endif %}">{{ p.get_status_display }}</span>
         </div>
         <p><strong>{{ p.credits_remaining }}</strong> of {{ p.package.lesson_count }} credits left · {{ p.package.lesson_type.name }}{% if p.expires_at %} · valid until {{ p.expires_at|date:"j M Y" }}{% endif %}</p>
@@ -20,8 +23,34 @@
         </details>
       </div>
     {% empty %}
-      <div class="empty">You have no packages yet. <a href="{% url 'content:pricing' %}">See packages and prices</a> — online purchase is coming with the next update.</div>
+      <div class="empty" style="margin-bottom:2rem">You have no packages yet.</div>
     {% endfor %}
+
+    <h2 style="margin-top:2rem">Buy a package</h2>
+    {% if not online %}<div class="flash flash-info">Online payment isn't switched on yet. Ask the studio to set up your package.</div>{% endif %}
+    <div class="grid grid-3">
+      {% for pkg in available %}
+        <div class="card{% if pkg.is_best_value %} card-featured{% endif %}">
+          {% if pkg.is_best_value %}<span class="tag">Best value</span>{% endif %}
+          <h3>{{ pkg.name }}</h3>
+          <div class="price">{% money pkg.price %} <small>· {{ pkg.lesson_count }} lessons</small></div>
+          <ul class="feature-list">
+            <li>{{ pkg.lesson_type.name }} — {{ pkg.lesson_type.duration_minutes }} min each</li>
+            <li>{% money pkg.per_lesson %} per lesson</li>
+            <li>Credits valid {{ pkg.validity_days }} days</li>
+          </ul>
+          {% if online %}
+            <form method="post" action="{% url 'billing:buy_package' pkg.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-block">Buy for {% money pkg.price %}</button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <div class="empty">No packages on sale right now.</div>
+      {% endfor %}
+    </div>
+    <p class="hint" style="margin-top:1rem">Payments are handled by Paystack — card details never touch this website. <a href="{% url 'billing:history' %}">Payment history &amp; receipts</a></p>
   </div>
 </section>
 {% endblock %}

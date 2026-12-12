@@ -20,6 +20,8 @@ services:
         value: piano-studio.onrender.com
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
         value: https://piano-studio.onrender.com
+      - key: PAYSTACK_SECRET_KEY  # sk_test_… for staging, sk_live_… only in production
+        sync: false
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: EMAIL_HOST

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Payment · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>Thanks — we're checking your payment</h1>
+      <p>If the payment went through, your lesson or package is confirmed automatically and a receipt is in your account.</p>
+      <p><a class="btn btn-primary btn-block" href="{% url 'billing:history' %}">See my payments</a></p>
+      <p class="hint">You may need to sign in first.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -23,6 +23,7 @@
           <a class="btn btn-outline" href="{% url 'bookings:list' %}">My lessons</a>
           <a class="btn btn-outline" href="{% url 'students:list' %}">{% if user.role == "parent" %}My children{% else %}My student profile{% endif %}</a>
           <a class="btn btn-outline" href="{% url 'billing:packages' %}">Packages</a>
+          <a class="btn btn-outline" href="{% url 'billing:history' %}">Payments</a>
         {% endif %}
         <a class="btn btn-primary" href="{% url 'accounts:profile' %}">Edit my profile</a>
         <a class="btn btn-outline" href="{% url 'account_change_password' %}">Change password</a>

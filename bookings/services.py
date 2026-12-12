@@ -307,6 +307,10 @@ def cancel(*, user: User, booking: Booking, reason: str = "", now: datetime | No
         booking.save()
         if booking.payment_method == Method.PACKAGE_CREDIT:
             credits.return_credit(booking, now)
+        elif booking.payment_method == Method.PAYSTACK:
+            from billing.payments import request_refund_for_cancelled
+
+            request_refund_for_cancelled(booking, actor=user)
     logger.info("booking cancelled", extra={"booking_id": booking.pk, "user_id": user.pk})
     return booking
 

@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.models import User
 from accounts.permissions import role_required
+from billing import paystack
 from billing.credits import usable_purchases
 from catalog.models import LessonType
 from core.ratelimit import allow
@@ -141,6 +142,7 @@ def _do_booking(request, data):
 @members
 def booking_list(request):
     now = timezone.now()
+    services.release_expired_holds(now=now)  # so nobody is shown a hold that has run out
     mine = Booking.objects.filter(student__in=manageable_students(request.user)).select_related(
         "student", "lesson_type"
     )
@@ -160,6 +162,7 @@ def _get_visible(request, pk) -> Booking:
 
 @login_required
 def booking_detail(request, pk):
+    services.release_expired_holds()
     booking = _get_visible(request, pk)
     return render(
         request,
@@ -169,6 +172,7 @@ def booking_detail(request, pk):
             "changeable": services.can_change(request.user, booking),
             "deadline": services.change_deadline(booking),
             "cancel_form": CancelForm(),
+            "online": paystack.is_configured(),
         },
     )
 
