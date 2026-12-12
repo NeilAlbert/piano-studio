@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Bookings · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Instructor</span>
+    <h1>Bookings</h1>
+
+    {% if to_mark %}
+    <div class="panel">
+      <h2>Record how lessons went</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Student</th><th>Lesson</th><th></th></tr></thead>
+          <tbody>
+            {% for b in to_mark %}
+              <tr>
+                <td>{{ b.start_at|date:"D j M, H:i" }}</td>
+                <td>{{ b.student.full_name }}</td>
+                <td>{{ b.lesson_type.name }}</td>
+                <td class="inline-actions">
+                  <form method="post" action="{% url 'bookings:outcome' b.pk %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn btn-outline btn-sm">Completed</button></form>
+                  <form method="post" action="{% url 'bookings:outcome' b.pk %}">{% csrf_token %}<input type="hidden" name="status" value="no_show"><button class="btn btn-ghost btn-sm">No-show</button></form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="panel">
+      <h2>Upcoming</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Student</th><th>Lesson</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in upcoming %}
+              <tr>
+                <td><strong>{{ b.start_at|date:"D j M" }}</strong> {{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</td>
+                <td>{{ b.student.full_name }}</td>
+                <td>{{ b.lesson_type.name }}</td>
+                <td>{% include "bookings/_status.html" %}</td>
+                <td><a class="btn btn-outline btn-sm" href="{% url 'bookings:detail' b.pk %}">Open</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No upcoming lessons.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

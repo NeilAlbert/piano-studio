@@ -2,7 +2,7 @@
 {% load studio %}
 {% block title %}Pricing · {{ STUDIO_NAME }}{% endblock %}
 {% block content %}
-{% url 'accounts:dashboard' as book_url %}
+{% url 'bookings:book' as book_url %}
 <section class="section">
   <div class="container">
     <div class="section-head">
@@ -20,7 +20,7 @@
             <h3>{{ lt.name }}</h3>
             <div class="price">{% money lt.price %} <small>· {{ lt.duration_minutes }} min</small></div>
             <p style="color:var(--muted);font-size:.92rem">For {{ lt.program.get_age_group_display }} · {{ lt.program.name }}</p>
-            <a class="btn btn-accent btn-block" href="{{ book_url }}">Book trial</a>
+            <a class="btn btn-accent btn-block" href="{{ book_url }}?lesson_type={{ lt.pk }}">Book trial</a>
           </div>
         {% endfor %}
       </div>
@@ -38,7 +38,7 @@
               <td>{{ lt.duration_minutes }} min</td>
               <td>{{ lt.program.get_format_display }}</td>
               <td><strong>{% money lt.price %}</strong></td>
-              <td><a class="btn btn-outline btn-sm" href="{{ book_url }}">Book</a></td>
+              <td><a class="btn btn-outline btn-sm" href="{{ book_url }}?lesson_type={{ lt.pk }}">Book</a></td>
             </tr>
           {% empty %}
             <tr><td colspan="6" class="empty">Lesson pricing is being updated.</td></tr>
@@ -61,7 +61,7 @@
             {% if pkg.savings %}<li>You save {% money pkg.savings %}</li>{% endif %}
             <li>Credits valid {{ pkg.validity_days }} days</li>
           </ul>
-          <a class="btn btn-primary btn-block" href="{{ book_url }}">Buy package</a>
+          <a class="btn btn-primary btn-block" href="{% url 'billing:packages' %}">Buy package</a>
         </div>
       {% empty %}
         <div class="empty">Packages are being updated.</div>

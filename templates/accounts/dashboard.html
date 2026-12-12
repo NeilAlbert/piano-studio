@@ -6,9 +6,24 @@
     <span class="eyebrow">{{ area }} dashboard</span>
     <h1>Welcome, {{ user.first_name|default:user.email }}</h1>
     <div class="panel">
-      <p class="lead">Your dashboard is being rebuilt. Bookings, packages and payments arrive in the next phases.</p>
+      {% if upcoming %}
+        <h2>Next lessons</h2>
+        <ul class="feature-list">
+          {% for b in upcoming %}<li><a href="{% url 'bookings:detail' b.pk %}">{{ b.start_at|date:"D j M, H:i" }}</a> — {{ b.lesson_type.name }}, {{ b.student.full_name }}{% if b.status == "pending" %} (awaiting payment){% endif %}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="lead">No upcoming lessons.</p>
+      {% endif %}
       <div class="hero-ctas">
-        {% if user.is_instructor %}<a class="btn btn-accent" href="{% url 'scheduling:availability' %}">Manage availability</a>{% endif %}
+        {% if user.is_instructor %}
+          <a class="btn btn-accent" href="{% url 'bookings:instructor_list' %}">Bookings</a>
+          <a class="btn btn-outline" href="{% url 'scheduling:availability' %}">Manage availability</a>
+        {% else %}
+          <a class="btn btn-accent" href="{% url 'bookings:book' %}">Book a lesson</a>
+          <a class="btn btn-outline" href="{% url 'bookings:list' %}">My lessons</a>
+          <a class="btn btn-outline" href="{% url 'students:list' %}">{% if user.role == "parent" %}My children{% else %}My student profile{% endif %}</a>
+          <a class="btn btn-outline" href="{% url 'billing:packages' %}">Packages</a>
+        {% endif %}
         <a class="btn btn-primary" href="{% url 'accounts:profile' %}">Edit my profile</a>
         <a class="btn btn-outline" href="{% url 'account_change_password' %}">Change password</a>
         <a class="btn btn-ghost" href="{% url 'account_email' %}">Email addresses</a>

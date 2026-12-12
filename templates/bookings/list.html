@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My lessons · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="panel-head">
+      <div><span class="eyebrow">Lessons</span><h1 style="margin:0">My lessons</h1></div>
+      <a class="btn btn-primary" href="{% url 'bookings:book' %}">Book a lesson</a>
+    </div>
+
+    <div class="panel">
+      <h2>Upcoming</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Student</th><th>Lesson</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for b in upcoming %}
+              <tr>
+                <td><strong>{{ b.start_at|date:"D j M Y" }}</strong><br>{{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</td>
+                <td>{{ b.student.full_name }}</td>
+                <td>{{ b.lesson_type.name }}</td>
+                <td>{% include "bookings/_status.html" %}</td>
+                <td class="inline-actions">
+                  <a class="btn btn-outline btn-sm" href="{% url 'bookings:detail' b.pk %}">Details</a>
+                  {% if b.changeable %}<a class="btn btn-ghost btn-sm" href="{% url 'bookings:reschedule' b.pk %}">Move</a>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No upcoming lessons. <a href="{% url 'bookings:book' %}">Book one now</a>.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Past &amp; cancelled</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Student</th><th>Lesson</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for b in history %}
+              <tr>
+                <td><a href="{% url 'bookings:detail' b.pk %}">{{ b.start_at|date:"D j M Y, H:i" }}</a></td>
+                <td>{{ b.student.full_name }}</td>
+                <td>{{ b.lesson_type.name }}</td>
+                <td>{% include "bookings/_status.html" %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">Nothing here yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

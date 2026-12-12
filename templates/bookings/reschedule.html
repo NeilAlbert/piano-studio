@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Move lesson · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:760px">
+    <span class="eyebrow">Move lesson</span>
+    <h1>Choose a new time</h1>
+    <p class="lead">{{ booking.lesson_type.name }} for {{ booking.student.full_name }}, currently {{ booking.start_at|date:"D j M, H:i" }}.</p>
+
+    <form method="get" class="panel form-grid-2" style="align-items:end">
+      <div class="field">
+        <label for="day">Day</label>
+        <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}">
+      </div>
+      <div class="field"><button class="btn btn-outline" type="submit">Show free times</button></div>
+    </form>
+
+    <form method="post" class="panel">
+      {% csrf_token %}
+      <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+      <h2>{{ day|date:"l j F" }}</h2>
+      <div class="slot-grid" style="margin-bottom:1.2rem">
+        {% for slot in slots %}
+          <label class="slot"><input type="radio" name="start" value="{{ slot.start.isoformat }}" required>{{ slot.label }}</label>
+        {% empty %}
+          <p class="slot-note">{% if note %}{{ note }}{% else %}No free times this day. Try another day.{% endif %}</p>
+        {% endfor %}
+      </div>
+      {% if slots %}<button type="submit" class="btn btn-primary">Move lesson</button>{% endif %}
+      <a class="btn btn-ghost" href="{% url 'bookings:detail' booking.pk %}">Keep current time</a>
+    </form>
+  </div>
+</section>
+{% endblock %}

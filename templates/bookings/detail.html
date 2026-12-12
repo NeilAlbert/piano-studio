@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Lesson details · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+{% with b=booking %}
+<section class="section">
+  <div class="container" style="max-width:760px">
+    <span class="eyebrow">Lesson</span>
+    <h1>{{ b.lesson_type.name }}</h1>
+    <div class="panel">
+      <p>{% include "bookings/_status.html" %}</p>
+      <ul class="feature-list">
+        <li><strong>When:</strong> {{ b.start_at|date:"l j F Y" }}, {{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</li>
+        <li><strong>Student:</strong> {{ b.student.full_name }}</li>
+        <li><strong>Price:</strong> {% money b.amount %}{% if b.package_purchase %} (paid with a credit from {{ b.package_purchase.package.name }}){% endif %}</li>
+        {% if b.series %}<li><strong>Part of:</strong> {{ b.series.weeks }} weekly lessons</li>{% endif %}
+        {% if b.student_notes %}<li><strong>Your notes:</strong> {{ b.student_notes }}</li>{% endif %}
+        {% if b.reschedule_count %}<li><strong>Moved</strong> {{ b.reschedule_count }} time{{ b.reschedule_count|pluralize }}</li>{% endif %}
+        {% if b.status == "cancelled" %}<li><strong>Cancelled</strong> {{ b.cancelled_at|date:"j M Y, H:i" }}{% if b.cancellation_reason %} — {{ b.cancellation_reason }}{% endif %}</li>{% endif %}
+      </ul>
+
+      {% if b.status == "pending" %}
+        <div class="flash flash-warning">
+          This lesson is reserved but not paid yet.{% if b.hold_expires_at %} The time is held until {{ b.hold_expires_at|time:"H:i" }} on {{ b.hold_expires_at|date:"j M" }}; after that it is released.{% endif %}
+          Online payment is being connected — it arrives with the next update.
+        </div>
+      {% endif %}
+
+      {% if changeable %}
+        <div class="inline-actions" style="margin-top:1rem">
+          <a class="btn btn-outline" href="{% url 'bookings:reschedule' b.pk %}">Move to another time</a>
+        </div>
+        <form method="post" action="{% url 'bookings:cancel' b.pk %}" class="form-grid" style="margin-top:1.2rem" data-confirm="Cancel this lesson?">
+          {% csrf_token %}
+          {% with field=cancel_form.reason %}{% include "partials/field.html" %}{% endwith %}
+          <button type="submit" class="btn btn-danger">Cancel lesson</button>
+        </form>
+        {% if user.role == "student" or user.role == "parent" %}<p class="hint">You can cancel or move this lesson until {{ deadline|date:"D j M, H:i" }}.</p>{% endif %}
+      {% elif b.is_open %}
+        <p class="hint">The deadline to cancel or move this lesson online has passed. Please <a href="{% url 'content:contact' %}">contact the studio</a>.</p>
+      {% endif %}
+    </div>
+    <p><a href="{% if user.role == 'instructor' or user.role == 'admin' %}{% url 'bookings:instructor_list' %}{% else %}{% url 'bookings:list' %}{% endif %}">← Back to lessons</a></p>
+  </div>
+</section>
+{% endwith %}
+{% endblock %}

@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import ProfileForm
@@ -23,13 +24,28 @@ def dashboard(request):
 @role_required(User.Role.STUDENT, User.Role.PARENT)
 @require_GET
 def member_home(request):
-    return render(request, "accounts/dashboard.html", {"area": "Student & parent"})
+    from bookings.models import Booking
+    from students.access import manageable_students
+
+    upcoming = Booking.objects.filter(student__in=manageable_students(request.user)).upcoming(timezone.now())
+    return render(
+        request,
+        "accounts/dashboard.html",
+        {"area": "Student & parent", "upcoming": upcoming.select_related("lesson_type", "student")[:5]},
+    )
 
 
 @role_required(User.Role.INSTRUCTOR)
 @require_GET
 def instructor_home(request):
-    return render(request, "accounts/dashboard.html", {"area": "Instructor"})
+    from bookings.models import Booking
+
+    upcoming = Booking.objects.filter(instructor=request.user).upcoming(timezone.now())
+    return render(
+        request,
+        "accounts/dashboard.html",
+        {"area": "Instructor", "upcoming": upcoming.select_related("lesson_type", "student")[:5]},
+    )
 
 
 @login_required

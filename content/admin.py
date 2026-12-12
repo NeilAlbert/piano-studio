@@ -17,6 +17,7 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "max_series_weeks",
                     "min_notice_hours",
                     "slot_step_minutes",
+                    "payment_hold_minutes",
                 ]
             },
         ),

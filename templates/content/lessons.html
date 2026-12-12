@@ -40,7 +40,7 @@
           <ul class="feature-list">{% for f in p.feature_list %}<li>{{ f }}</li>{% endfor %}</ul>
         {% endif %}
 
-        <a class="btn btn-primary" href="{% url 'accounts:dashboard' %}">Book this program</a>
+        <a class="btn btn-primary" href="{% url 'bookings:book' %}?program={{ p.pk }}">Book this program</a>
       </div>
     {% empty %}
       <div class="empty">Programs are being updated. Please check back soon or <a href="{% url 'content:contact' %}">contact the studio</a>.</div>

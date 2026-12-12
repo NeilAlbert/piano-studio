@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My packages · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:880px">
+    <span class="eyebrow">Packages</span>
+    <h1>My packages &amp; credits</h1>
+    {% for p in purchases %}
+      <div class="panel">
+        <div class="panel-head">
+          <h2 style="margin:0">{{ p.package.name }}</h2>
+          <span class="badge badge-{% if p.status == 'active' %}confirmed{% elif p.status == 'expired' %}cancelled{% else %}completed{% endif %}">{{ p.get_status_display }}</span>
+        </div>
+        <p><strong>{{ p.credits_remaining }}</strong> of {{ p.package.lesson_count }} credits left · {{ p.package.lesson_type.name }}{% if p.expires_at %} · valid until {{ p.expires_at|date:"j M Y" }}{% endif %}</p>
+        <details>
+          <summary>Credit history</summary>
+          <ul class="feature-list">
+            {% for e in p.ledger.all %}<li>{{ e.created_at|date:"j M Y, H:i" }} — {{ e.change|stringformat:"+d" }} {{ e.get_reason_display }}</li>{% endfor %}
+          </ul>
+        </details>
+      </div>
+    {% empty %}
+      <div class="empty">You have no packages yet. <a href="{% url 'content:pricing' %}">See packages and prices</a> — online purchase is coming with the next update.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -9,6 +9,9 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("", include("accounts.urls")),
     path("", include("scheduling.urls")),
+    path("", include("students.urls")),
+    path("", include("bookings.urls")),
+    path("", include("billing.urls")),
     path("", include("core.urls")),
     path("", include("content.urls")),
 ]

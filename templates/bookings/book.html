@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Book a lesson · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:880px">
+    <span class="eyebrow">Booking</span>
+    <h1>Book a lesson</h1>
+
+    <form method="get" class="panel" novalidate>
+      <h2>1. Choose who, what and when</h2>
+      <div class="form-grid-2" style="align-items:end">
+        {% with field=find_form.student %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=find_form.lesson_type %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=find_form.date %}{% include "partials/field.html" %}{% endwith %}
+        <div class="field"><button type="submit" class="btn btn-outline">Show free times</button></div>
+      </div>
+      <p class="hint">Booking for a child? <a href="{% url 'students:list' %}">Add or edit children</a>.</p>
+    </form>
+
+    {% if slots is not None %}
+      <form method="post" class="panel" novalidate>
+        {% csrf_token %}
+        <h2>2. Pick a time on {{ chosen.date|date:"l j F" }}</h2>
+        <p class="hint">{{ chosen.lesson_type.name }} · {{ chosen.lesson_type.duration_minutes }} minutes · {% money chosen.lesson_type.price %}</p>
+        {{ book_form.student }}{{ book_form.lesson_type }}
+        <input type="hidden" name="date" value="{{ chosen.date|date:'Y-m-d' }}">
+        {% for error in book_form.non_field_errors %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endfor %}
+
+        <fieldset style="border:0;padding:0;margin:0 0 1.2rem">
+          <legend class="sr-only">Start time</legend>
+          <div class="slot-grid">
+            {% for slot in slots %}
+              <label class="slot"><input type="radio" name="start" value="{{ slot.start.isoformat }}" required{% if book_form.start.value == slot.start.isoformat %} checked{% endif %}>{{ slot.label }}</label>
+            {% empty %}
+              <p class="slot-note">{% if note %}{{ note }}{% else %}No free times this day for a {{ chosen.lesson_type.duration_minutes }}-minute lesson. Try another day.{% endif %}</p>
+            {% endfor %}
+          </div>
+          {% for error in book_form.start.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+        </fieldset>
+
+        {% if conflicts %}
+          <div class="flash flash-warning">These weeks are already taken: {% for d in conflicts %}{{ d|date:"D j M" }}{% if not forloop.last %}, {% endif %}{% endfor %}. Choose a different time or fewer weeks.</div>
+        {% endif %}
+
+        {% if slots %}
+          <div class="form-grid">
+            <div class="field">
+              <strong>{{ book_form.method.label }}</strong>
+              <div class="choice-list">
+                {% for radio in book_form.method %}
+                  {% if radio.data.value != "package_credit" or purchases %}
+                    <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% if not purchases %}<div class="hint">No package credits for this lesson type. <a href="{% url 'content:pricing' %}">See packages</a>.</div>{% endif %}
+              {% for error in book_form.method.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% if purchases %}
+              <div class="field">
+                <label for="{{ book_form.purchase.id_for_label }}">Package to use</label>
+                <select name="purchase" id="{{ book_form.purchase.id_for_label }}">
+                  {% for p in purchases %}<option value="{{ p.pk }}"{% if book_form.purchase.value|stringformat:'s' == p.pk|stringformat:'s' %} selected{% endif %}>{{ p.package.name }} — {{ p.credits_remaining }} credit{{ p.credits_remaining|pluralize }} left{% if p.expires_at %}, until {{ p.expires_at|date:"j M Y" }}{% endif %}</option>{% endfor %}
+                </select>
+                {% for error in book_form.purchase.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+              </div>
+            {% endif %}
+            {% if not chosen.lesson_type.is_trial %}
+              {% with field=book_form.weeks %}{% include "partials/field.html" %}{% endwith %}
+            {% else %}
+              <input type="hidden" name="weeks" value="1">
+            {% endif %}
+            {% with field=book_form.notes %}{% include "partials/field.html" %}{% endwith %}
+            <button type="submit" class="btn btn-primary btn-lg">Book lesson</button>
+            <p class="hint">Online payments: your time is held for {{ site.payment_hold_minutes }} minutes while you pay. You can cancel or move a lesson up to {{ site.cancellation_policy_hours }} hours before it starts.</p>
+          </div>
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -330,3 +330,16 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .site-header, .site-footer, .dash-side, .dash-top, .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---- Django rebuild additions ---- */
+/* Time slots as radio buttons (works without JavaScript). */
+label.slot { position: relative; cursor: pointer; text-align: center; }
+label.slot input { position: absolute; opacity: 0; pointer-events: none; }
+label.slot:has(input:checked) { border-color: var(--purple); background: #f4effd; color: var(--purple-dark); font-weight: 700; }
+label.slot:has(input:focus-visible) { outline: 2px solid var(--purple); outline-offset: 2px; }
+.choice-list { display: grid; gap: .5rem; }
+.choice-list label { display: flex; gap: .55rem; align-items: center; font-weight: 500; }
+.choice-list input { width: auto; }
+.inline-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.inline-actions form { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

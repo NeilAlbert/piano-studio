@@ -41,6 +41,9 @@ INSTALLED_APPS = [
     "catalog",
     "content",
     "scheduling",
+    "students",
+    "billing",
+    "bookings",
     "core",
 ]
 
@@ -132,10 +135,10 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-gb"
-TIME_ZONE = "UTC"  # everything is stored in UTC
+STUDIO_TIME_ZONE = env("STUDIO_TIME_ZONE", "Africa/Accra")  # slot maths and every time shown on the site
+USE_TZ = True  # the database always stores UTC
+TIME_ZONE = STUDIO_TIME_ZONE  # display zone for templates and forms
 USE_I18N = True
-USE_TZ = True
-STUDIO_TIME_ZONE = env("STUDIO_TIME_ZONE", "Africa/Accra")  # used for display and slot maths
 STUDIO_NAME = env("STUDIO_NAME", "Piano Studio")
 ACCOUNT_EMAIL_SUBJECT_PREFIX = f"[{STUDIO_NAME}] "
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", f"{STUDIO_NAME} <no-reply@localhost>")

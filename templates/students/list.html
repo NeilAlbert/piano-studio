@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{% if user.role == "parent" %}My children{% else %}My student profile{% endif %} · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:880px">
+    <span class="eyebrow">Students</span>
+    <h1>{% if user.role == "parent" %}My children{% else %}My student profile{% endif %}</h1>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Name</th><th>Level</th><th>Format</th><th></th></tr></thead>
+          <tbody>
+            {% for s in students %}
+              <tr>
+                <td><strong>{{ s.full_name }}</strong>{% if s.user_id == user.pk %} <span class="hint">(you)</span>{% endif %}</td>
+                <td>{{ s.get_skill_level_display }}</td>
+                <td>{{ s.get_preferred_format_display }}</td>
+                <td class="inline-actions">
+                  <a class="btn btn-outline btn-sm" href="{% url 'students:edit' s.pk %}">Edit</a>
+                  <a class="btn btn-primary btn-sm" href="{% url 'bookings:book' %}?student={{ s.pk }}">Book</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">No children added yet — add one below to book lessons for them.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if user.role == "parent" %}
+    <form method="post" class="panel form-grid" novalidate>
+      {% csrf_token %}
+      <h2>Add a child</h2>
+      <div class="form-grid-2">
+        {% with field=form.first_name %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=form.last_name %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=form.date_of_birth %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=form.skill_level %}{% include "partials/field.html" %}{% endwith %}
+        {% with field=form.preferred_format %}{% include "partials/field.html" %}{% endwith %}
+      </div>
+      {% with field=form.learning_goals %}{% include "partials/field.html" %}{% endwith %}
+      <button type="submit" class="btn btn-primary">Add child</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

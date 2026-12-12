@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ student.full_name }} · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1>{{ student.full_name }}</h1>
+      <form method="post" class="form-grid" novalidate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        <button type="submit" class="btn btn-primary btn-block">Save</button>
+      </form>
+      <p class="auth-foot"><a href="{% url 'students:list' %}">← Back</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

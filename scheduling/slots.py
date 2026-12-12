@@ -59,12 +59,20 @@ def studio_instructor() -> User | None:
     return User.objects.filter(role=User.Role.INSTRUCTOR, is_active=True).order_by("pk").first()
 
 
-def busy_intervals(instructor: User, start: datetime, end: datetime) -> list[Interval]:
+def busy_intervals(
+    instructor: User, start: datetime, end: datetime, *, now: datetime | None = None, exclude_booking_id=None
+) -> list[Interval]:
     """Times the instructor is already teaching between ``start`` and ``end``.
 
-    Phase 4 (bookings) fills this in from confirmed/pending lessons. Until then nothing is busy.
+    Counts confirmed lessons and pending ones whose payment hold hasn't run out.
+    ``exclude_booking_id`` leaves out a lesson that is being moved.
     """
-    return []
+    from bookings.models import Booking  # bookings depends on this module
+
+    lessons = Booking.objects.holding_time(now).filter(instructor=instructor, start_at__lt=end, end_at__gt=start)
+    if exclude_booking_id is not None:
+        lessons = lessons.exclude(pk=exclude_booking_id)
+    return list(lessons.values_list("start_at", "end_at"))
 
 
 # --- interval arithmetic on minutes of the day ------------------------------------------
@@ -142,6 +150,7 @@ def free_slots(
     now: datetime | None = None,
     busy: list[Interval] | None = None,
     site: SiteSettings | None = None,
+    exclude_booking_id=None,
 ) -> dict[date, list[Slot]]:
     """Free lesson slots per date between ``start_date`` and ``end_date`` (inclusive)."""
     if duration_minutes <= 0:
@@ -163,7 +172,7 @@ def free_slots(
     if busy is None:
         range_start = datetime.combine(first, time.min, tzinfo=tz)
         range_end = datetime.combine(last + timedelta(days=1), time.min, tzinfo=tz)
-        busy = busy_intervals(instructor, range_start, range_end)
+        busy = busy_intervals(instructor, range_start, range_end, now=now, exclude_booking_id=exclude_booking_id)
     lesson = timedelta(minutes=duration_minutes)
 
     result: dict[date, list[Slot]] = {}
@@ -185,8 +194,17 @@ def free_slots(
     return result
 
 
-def is_slot_free(instructor: User, start: datetime, duration_minutes: int, *, now: datetime | None = None) -> bool:
+def is_slot_free(
+    instructor: User, start: datetime, duration_minutes: int, *, now: datetime | None = None, exclude_booking_id=None
+) -> bool:
     """Server-side re-check of one requested start time (never trust what the browser sent)."""
     local_start = start.astimezone(studio_tz())
-    day_slots = free_slots(instructor, local_start.date(), local_start.date(), duration_minutes, now=now)
+    day_slots = free_slots(
+        instructor,
+        local_start.date(),
+        local_start.date(),
+        duration_minutes,
+        now=now,
+        exclude_booking_id=exclude_booking_id,
+    )
     return any(slot.start == local_start for slot in day_slots.get(local_start.date(), []))

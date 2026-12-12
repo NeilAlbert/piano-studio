@@ -1,6 +1,6 @@
 # Piano Studio (Django)
 
-Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–3 done** (skeleton, accounts & roles, catalog & public pages, scheduling).
+Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–4 done** (skeleton, accounts & roles, catalog & public pages, scheduling, bookings). Online payment is Phase 5.
 
 ## Run locally (Windows, PowerShell)
 
@@ -15,12 +15,20 @@ python -m venv .venv
 
 Open http://127.0.0.1:8000/ for the site and http://127.0.0.1:8000/admin/ for the admin. Local dev uses SQLite unless `DATABASE_URL` is set (see `.env.example`). CI and production use PostgreSQL 16, which later phases require (the overlapping-booking constraint).
 
+## Scheduled jobs
+
+| Command | How often | What |
+|---|---|---|
+| `python manage.py release_expired_holds` | every 5 minutes | Frees time slots held by online bookings that weren't paid in time (bookings also do this themselves) |
+
 ## Checks
 
 ```powershell
 .venv\Scripts\pytest
 .venv\Scripts\ruff check .
 ```
+
+To run the tests on PostgreSQL locally, point `DATABASE_URL` at any Postgres 16+ server, e.g. `postgres://user@localhost:5432/piano_studio`. One test (the database's no-overlapping-lessons rule) only runs on PostgreSQL.
 
 CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on Postgres, `check --deploy` with production settings, and `pip-audit`.
 
@@ -33,6 +41,9 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `catalog/` | `Program`, `LessonType`, `Package` |
 | `content/` | Public pages, `SiteSettings` (single row), testimonials, FAQs, contact messages, `seed_studio` command |
 | `scheduling/` | Weekly `AvailabilityRule`s, date `AvailabilityException`s, the free-slot engine (`slots.py`), instructor availability page, `/slots/` fragment |
+| `students/` | `Student` (adult's own profile or a child), parent links, private instructor notes, children pages |
+| `bookings/` | `Booking`, `BookingSeries`, all booking rules in `services.py`, booking/list/detail/move/cancel pages, instructor bookings list |
+| `billing/` | `PackagePurchase`, credit ledger, redeem/return in `credits.py` (online payment arrives in Phase 5) |
 | `core/` | `/healthz`, rate-limit helper, template context |
 | `templates/`, `static/` | Base layout. `styles.css` is copied from the PHP site |
 | `render.yaml` | Render Blueprint for staging (web service + Postgres), not deployed yet |
