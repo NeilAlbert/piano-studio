@@ -1,12 +1,15 @@
 """Load the demo studio content (same as the PHP site's seed.sql). Safe to run more than once."""
 
+from datetime import time
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from accounts.models import User
 from catalog.models import LessonType, Package, Program
 from content.models import FAQ, SiteSettings, Testimonial
+from scheduling.models import AvailabilityRule, Weekday
 
 SETTINGS = {
     "currency_code": "GHS",
@@ -295,6 +298,19 @@ class Command(BaseCommand):
             FAQ.objects.update_or_create(
                 question=question, defaults={"answer": answer, "display_order": order, "active": True}
             )
+
+        # Same default hours as the PHP installer: Tue–Fri 16:00–20:00, Sat 09:00–13:00.
+        for instructor in User.objects.filter(role=User.Role.INSTRUCTOR):
+            if not AvailabilityRule.objects.filter(instructor=instructor).exists():
+                weekdays = [Weekday.TUESDAY, Weekday.WEDNESDAY, Weekday.THURSDAY, Weekday.FRIDAY]
+                for day in weekdays:
+                    AvailabilityRule.objects.create(
+                        instructor=instructor, day_of_week=day, start_time=time(16), end_time=time(20)
+                    )
+                AvailabilityRule.objects.create(
+                    instructor=instructor, day_of_week=Weekday.SATURDAY, start_time=time(9), end_time=time(13)
+                )
+                self.stdout.write(f"Added default weekly hours for {instructor.email}.")
 
         self.stdout.write(
             self.style.SUCCESS(

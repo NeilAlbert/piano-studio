@@ -15,6 +15,8 @@ class SiteSettingsAdmin(admin.ModelAdmin):
                     "cancellation_policy_hours",
                     "booking_horizon_days",
                     "max_series_weeks",
+                    "min_notice_hours",
+                    "slot_step_minutes",
                 ]
             },
         ),

@@ -8,6 +8,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("allauth.urls")),
     path("", include("accounts.urls")),
+    path("", include("scheduling.urls")),
     path("", include("core.urls")),
     path("", include("content.urls")),
 ]

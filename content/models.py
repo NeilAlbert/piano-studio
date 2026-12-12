@@ -11,6 +11,12 @@ class SiteSettings(models.Model):
     cancellation_policy_hours = models.PositiveSmallIntegerField(default=24)
     booking_horizon_days = models.PositiveSmallIntegerField(default=60)
     max_series_weeks = models.PositiveSmallIntegerField(default=16)
+    min_notice_hours = models.PositiveSmallIntegerField(
+        default=2, help_text="How far ahead a lesson must be booked. 0 allows any future time."
+    )
+    slot_step_minutes = models.PositiveSmallIntegerField(
+        default=30, help_text="Spacing of the start times offered to students, e.g. 30 → 16:00, 16:30, 17:00."
+    )
 
     # Contact
     contact_email = models.EmailField(default="hello@pianostudio.example")

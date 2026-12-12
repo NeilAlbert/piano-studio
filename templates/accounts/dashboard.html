@@ -8,6 +8,7 @@
     <div class="panel">
       <p class="lead">Your dashboard is being rebuilt. Bookings, packages and payments arrive in the next phases.</p>
       <div class="hero-ctas">
+        {% if user.is_instructor %}<a class="btn btn-accent" href="{% url 'scheduling:availability' %}">Manage availability</a>{% endif %}
         <a class="btn btn-primary" href="{% url 'accounts:profile' %}">Edit my profile</a>
         <a class="btn btn-outline" href="{% url 'account_change_password' %}">Change password</a>
         <a class="btn btn-ghost" href="{% url 'account_email' %}">Email addresses</a>

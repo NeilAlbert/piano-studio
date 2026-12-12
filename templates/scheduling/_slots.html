@@ -1,0 +1,7 @@
+<div class="slot-grid" data-date="{{ day|date:'Y-m-d' }}" data-lesson-type="{{ lesson_type.pk }}">
+  {% for slot in slots %}
+    <button type="button" class="slot" name="start" value="{{ slot.start.isoformat }}">{{ slot.label }}</button>
+  {% empty %}
+    <p class="slot-note">{% if note %}{{ note }}{% else %}No free times on {{ day|date:"l j F" }} for a {{ lesson_type.duration_minutes }}-minute lesson. Try another day.{% endif %}</p>
+  {% endfor %}
+</div>

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}My availability · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <span class="eyebrow">Instructor</span>
+    <h1>My availability</h1>
+
+    <div class="panel">
+      <h2>Weekly availability</h2>
+      <p class="hint" style="margin-bottom:1rem">These windows repeat every week, in studio time. Students can book any free slot that fits inside them. Date exceptions below override them.</p>
+      <div class="table-wrap" style="margin-bottom:1.4rem">
+        <table class="table">
+          <thead><tr><th>Day</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for r in rules %}
+              <tr>
+                <td><strong>{{ r.get_day_of_week_display }}</strong></td>
+                <td>{{ r.start_time|time:"H:i" }}</td>
+                <td>{{ r.end_time|time:"H:i" }}</td>
+                <td><span class="badge {% if r.active %}badge-confirmed{% else %}badge-no_show{% endif %}">{% if r.active %}Active{% else %}Paused{% endif %}</span></td>
+                <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+                  <form method="post" action="{% url 'scheduling:toggle_rule' r.pk %}">{% csrf_token %}<button class="btn btn-outline btn-sm">{% if r.active %}Pause{% else %}Resume{% endif %}</button></form>
+                  <form method="post" action="{% url 'scheduling:delete_rule' r.pk %}" data-confirm="Delete this weekly window?">{% csrf_token %}<button class="btn btn-danger btn-sm">Delete</button></form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No weekly availability yet — add your first window below.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form method="post" action="{% url 'scheduling:add_rule' %}" class="panel" style="background:#fbf9f4" novalidate>
+        {% csrf_token %}
+        {% for error in rule_form.non_field_errors %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endfor %}
+        <div class="form-grid-2" style="align-items:end">
+          {% with field=rule_form.day_of_week %}{% include "partials/field.html" %}{% endwith %}
+          {% with field=rule_form.start_time %}{% include "partials/field.html" %}{% endwith %}
+          {% with field=rule_form.end_time %}{% include "partials/field.html" %}{% endwith %}
+          <div class="field"><button class="btn btn-primary" type="submit">Add window</button></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Date exceptions</h2>
+      <p class="hint" style="margin-bottom:1rem">Block a holiday or add one-off hours. Leave both times empty to block the whole day.</p>
+      <div class="table-wrap" style="margin-bottom:1.4rem">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Type</th><th>Hours</th><th>Reason</th><th></th></tr></thead>
+          <tbody>
+            {% for ex in exceptions %}
+              <tr>
+                <td><strong>{{ ex.date|date:"D j M Y" }}</strong></td>
+                <td><span class="badge {% if ex.type == 'blocked' %}badge-cancelled{% else %}badge-confirmed{% endif %}">{% if ex.type == 'blocked' %}Blocked{% else %}Extra hours{% endif %}</span></td>
+                <td>{{ ex.hours_label }}</td>
+                <td>{{ ex.reason }}</td>
+                <td><form method="post" action="{% url 'scheduling:delete_exception' ex.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm">Remove</button></form></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No upcoming exceptions.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <form method="post" action="{% url 'scheduling:add_exception' %}" class="panel" style="background:#fbf9f4" novalidate>
+        {% csrf_token %}
+        {% for error in exception_form.non_field_errors %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endfor %}
+        <div class="form-grid-2" style="align-items:end">
+          {% with field=exception_form.date %}{% include "partials/field.html" %}{% endwith %}
+          {% with field=exception_form.type %}{% include "partials/field.html" %}{% endwith %}
+          {% with field=exception_form.start_time %}{% include "partials/field.html" %}{% endwith %}
+          {% with field=exception_form.end_time %}{% include "partials/field.html" %}{% endwith %}
+        </div>
+        <div class="form-grid" style="margin-top:.8rem">
+          {% with field=exception_form.reason %}{% include "partials/field.html" %}{% endwith %}
+          <div class="field"><button class="btn btn-primary" type="submit">Save exception</button></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>What students will see</h2>
+      <p class="hint" style="margin-bottom:1rem">Free {{ preview_minutes }}-minute start times for the next {{ preview_days }} days, after your exceptions and the booking notice period.</p>
+      {% for day, day_slots in preview %}
+        <p><strong>{{ day|date:"D j M" }}:</strong> {% for s in day_slots %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      {% empty %}
+        <p class="empty">No free times in the next {{ preview_days }} days.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

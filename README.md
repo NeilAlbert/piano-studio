@@ -1,6 +1,6 @@
 # Piano Studio (Django)
 
-Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–2 done** (skeleton, accounts & roles, catalog & public pages).
+Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–3 done** (skeleton, accounts & roles, catalog & public pages, scheduling).
 
 ## Run locally (Windows, PowerShell)
 
@@ -32,6 +32,7 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `accounts/` | Custom `User` (email login, role), `Profile`, sign-up form, role routing, legacy PHP password hasher |
 | `catalog/` | `Program`, `LessonType`, `Package` |
 | `content/` | Public pages, `SiteSettings` (single row), testimonials, FAQs, contact messages, `seed_studio` command |
+| `scheduling/` | Weekly `AvailabilityRule`s, date `AvailabilityException`s, the free-slot engine (`slots.py`), instructor availability page, `/slots/` fragment |
 | `core/` | `/healthz`, rate-limit helper, template context |
 | `templates/`, `static/` | Base layout. `styles.css` is copied from the PHP site |
 | `render.yaml` | Render Blueprint for staging (web service + Postgres), not deployed yet |
