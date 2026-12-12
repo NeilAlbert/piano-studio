@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: piano
+          POSTGRES_PASSWORD: piano
+          POSTGRES_DB: piano_studio
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U piano"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://piano:piano@localhost:5432/piano_studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Tests (Postgres)
+        run: pytest
+      - name: Production settings check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-only-${{ github.run_id }}-not-a-real-secret-0123456789abcdefghijklmnop
+          DJANGO_ALLOWED_HOSTS: example.com
+          SECURE_HSTS_SECONDS: "31536000"
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt

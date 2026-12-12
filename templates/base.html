@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ STUDIO_NAME }}{% endblock %}</title>
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ STUDIO_NAME }} — home">
+      <span class="brand-keys" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">{{ STUDIO_NAME }}</span>
+    </a>
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <span class="hint">{{ user.email }}</span>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
