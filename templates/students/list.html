@@ -3,6 +3,7 @@
 {% block content %}
 <section class="section">
   <div class="container" style="max-width:880px">
+    {% include "dashboards/_nav.html" %}
     <span class="eyebrow">Students</span>
     <h1>{% if user.role == "parent" %}My children{% else %}My student profile{% endif %}</h1>
 

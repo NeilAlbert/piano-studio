@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Payments · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "dashboards/_nav.html" %}
+    <span class="eyebrow">Instructor</span>
+    <h1>Payments</h1>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-value">{% money month_total %}</div><div class="stat-label">Paid online this month</div></div>
+      <div class="stat"><div class="stat-value">{{ month_count }}</div><div class="stat-label">Payments this month</div></div>
+      <div class="stat"><div class="stat-value">{{ refunds_waiting|length }}</div><div class="stat-label">Refunds waiting</div></div>
+    </div>
+    {% if refunds_waiting %}
+      <div class="panel">
+        <h2>Refunds waiting for approval</h2>
+        <ul class="feature-list">{% for r in refunds_waiting %}<li>{% money r.amount %} on {{ r.payment.reference }} — {{ r.reason }}{% if user.role == "admin" %} · <a href="{% url 'admin:billing_refund_change' r.pk %}">review</a>{% endif %}</li>{% endfor %}</ul>
+        {% if user.role != "admin" %}<p class="hint">An admin approves refunds in the admin site.</p>{% endif %}
+      </div>
+    {% endif %}
+    <div class="panel">
+      <h2>Recent payments</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Payer</th><th>For</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td>{{ p.created_at|date:"j M Y, H:i" }}</td>
+                <td>{{ p.user.get_full_name|default:p.user.email }}</td>
+                <td>{{ p.description }}</td>
+                <td>{% money p.amount %}{% for r in p.refunds.all %}<br><span class="hint">refund {% money r.amount %}: {{ r.get_status_display }}</span>{% endfor %}</td>
+                <td>{% if p.status == "successful" %}<a href="{% url 'billing:receipt' p.reference %}" class="badge badge-paid">Paid</a>{% else %}<span class="badge badge-{% if p.status == 'pending' %}pending{% else %}failed{% endif %}">{{ p.get_status_display }}</span>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No payments yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

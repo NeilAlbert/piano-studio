@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "billing",
     "bookings",
     "notifications",
+    "dashboards",
     "core",
 ]
 

@@ -54,11 +54,11 @@ class User(AbstractUser):
         return self.email
 
     def save(self, *args, **kwargs):
-        # The "admin" role is the studio owner: full access to the Django admin.
-        # Any other role has no admin access, so demoting someone also revokes it.
-        is_admin = self.role == self.Role.ADMIN
-        self.is_staff = is_admin
-        self.is_superuser = is_admin
+        # Admin site access follows the role (see accounts/roles.py): the Admin role has
+        # everything, the Instructor role a limited set; others none. Changing the role
+        # changes the access.
+        self.is_superuser = self.role == self.Role.ADMIN
+        self.is_staff = self.role in (self.Role.ADMIN, self.Role.INSTRUCTOR)
         if self.email:
             self.email = self.email.strip().lower()
         super().save(*args, **kwargs)

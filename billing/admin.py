@@ -27,7 +27,7 @@ class PackagePurchaseAdmin(admin.ModelAdmin):
     inlines = [LedgerInline]
     actions = ["activate_paid_offline"]
 
-    @admin.action(description="Activate selected (paid at the studio)")
+    @admin.action(description="Activate selected (paid at the studio)", permissions=["change"])
     def activate_paid_offline(self, request, queryset):
         done = sum(activate(p) for p in queryset.select_related("package"))
         messages.success(request, f"{done} purchase(s) activated. Pending ones only; others were left alone.")
@@ -60,7 +60,7 @@ class PaymentAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
-    @admin.action(description="Check selected with Paystack now")
+    @admin.action(description="Check selected with Paystack now", permissions=["change"])
     def check_with_paystack(self, request, queryset):
         for payment in queryset.exclude(status=Payment.Status.SUCCESSFUL):
             try:
@@ -92,7 +92,9 @@ class RefundAdmin(admin.ModelAdmin):
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
 
-    @admin.action(description="Send selected refunds through Paystack (money goes back to the payer)")
+    @admin.action(
+        description="Send selected refunds through Paystack (money goes back to the payer)", permissions=["change"]
+    )
     def send_through_paystack(self, request, queryset):
         for refund in queryset.select_related("payment"):
             try:
@@ -102,7 +104,9 @@ class RefundAdmin(admin.ModelAdmin):
             else:
                 messages.success(request, f"{refund} sent to Paystack.")
 
-    @admin.action(description="Mark selected as refunded by hand (cash, bank or Paystack dashboard)")
+    @admin.action(
+        description="Mark selected as refunded by hand (cash, bank or Paystack dashboard)", permissions=["change"]
+    )
     def mark_refunded_by_hand(self, request, queryset):
         for refund in queryset.exclude(status=Refund.Status.PROCESSED):
             complete_refund(refund, note=f"Refunded by hand, recorded by {request.user.email}")

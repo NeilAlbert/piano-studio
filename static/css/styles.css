@@ -343,3 +343,10 @@ label.slot:has(input:focus-visible) { outline: 2px solid var(--purple); outline-
 .inline-actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
 .inline-actions form { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Dashboard tab bar */
+.dash-tabs { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: 1.6rem; border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
+.dash-tabs a { padding: .4rem .8rem; border-radius: 999px; text-decoration: none; color: var(--ink-soft); font-weight: 600; font-size: .9rem; }
+.dash-tabs a:hover { background: #f3ede2; }
+.dash-tabs a.active { background: var(--ink); color: var(--ivory); }
+.cal .cal-outside { background: #fbf9f4; }
+.cal .cal-outside .cal-day { opacity: .45; }

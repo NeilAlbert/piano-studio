@@ -25,7 +25,8 @@ class UserAdmin(BaseUserAdmin):
             "Role & access",
             {
                 "fields": ["role", "is_active", "is_staff", "is_superuser"],
-                "description": "Admin access follows the role: only the Admin role can use this admin site. "
+                "description": "Admin access follows the role: the Admin role has full access, the Instructor "
+                "role can manage lessons, prices, availability, students and site content (not money). "
                 "Untick “Active” to suspend an account.",
             },
         ),

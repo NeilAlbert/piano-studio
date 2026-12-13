@@ -1,0 +1,1 @@
+<li><a href="{% url 'bookings:detail' b.pk %}"><strong>{{ b.start_at|date:"D j M" }}</strong> {{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</a> · {{ b.lesson_type.name }} · {{ b.student.full_name }} {% include "bookings/_status.html" %}</li>

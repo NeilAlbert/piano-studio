@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "dashboards/_nav.html" %}
+    <span class="eyebrow">Student</span>
+    <h1>{{ student.full_name }}</h1>
+    <div class="grid grid-2" style="align-items:start">
+      <div class="panel">
+        <h2>Details</h2>
+        <ul class="feature-list">
+          <li><strong>Level:</strong> {{ student.get_skill_level_display }}</li>
+          <li><strong>Prefers:</strong> {{ student.get_preferred_format_display }}</li>
+          {% if student.date_of_birth %}<li><strong>Born:</strong> {{ student.date_of_birth|date:"j M Y" }}</li>{% endif %}
+          {% if student.learning_goals %}<li><strong>Goals:</strong> {{ student.learning_goals }}</li>{% endif %}
+          {% if student.user %}<li><strong>Own account:</strong> {{ student.user.email }}</li>{% endif %}
+          {% for p in parents %}<li><strong>Parent:</strong> {{ p.get_full_name|default:p.email }} · {{ p.email }}{% if p.profile.phone %} · {{ p.profile.phone }}{% endif %}</li>{% endfor %}
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>🔒 Private notes</h2>
+        <p class="hint">Only the studio sees these — never students or parents.</p>
+        <form method="post" class="form-grid" novalidate>
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button class="btn btn-primary btn-sm" type="submit">Save note</button>
+        </form>
+        {% for n in notes %}
+          <div style="border-top:1px solid var(--line);padding:.7rem 0">
+            <div class="hint">{{ n.created_at|date:"j M Y, H:i" }} · {{ n.author.get_full_name|default:n.author.email }}</div>
+            <p style="margin:.3rem 0">{{ n.note|linebreaksbr }}</p>
+            {% if n.author_id == user.pk or user.role == "admin" %}<form method="post" action="{% url 'dashboards:delete_note' student.pk n.pk %}" data-confirm="Delete this note?">{% csrf_token %}<button class="btn btn-ghost btn-sm">Delete</button></form>{% endif %}
+          </div>
+        {% empty %}<p class="empty">No notes yet.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Upcoming</h2>
+      <ul class="feature-list">{% for b in upcoming %}{% include "dashboards/_lesson_row.html" %}{% empty %}<li class="hint">None booked.</li>{% endfor %}</ul>
+    </div>
+    <div class="panel">
+      <h2>History</h2>
+      <ul class="feature-list">{% for b in history %}{% include "dashboards/_lesson_row.html" %}{% empty %}<li class="hint">No past lessons.</li>{% endfor %}</ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

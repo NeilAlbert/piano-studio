@@ -1,6 +1,6 @@
 # Piano Studio (Django)
 
-Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–6 done** (skeleton, accounts & roles, catalog & public pages, scheduling, bookings, Paystack payments, email notifications).
+Rebuild of `../piano-booking-php` on Django 5.2 LTS. See `../piano-booking-php/DJANGO_MIGRATION_PLAN.md` for the full plan. **Current state: Phases 0–7 done** (skeleton, accounts & roles, catalog & public pages, scheduling, bookings, Paystack payments, email notifications, dashboards). Next: Phase 8, importing data from the PHP site.
 
 ## Run locally (Windows, PowerShell)
 
@@ -64,6 +64,7 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `bookings/` | `Booking`, `BookingSeries`, all booking rules in `services.py`, booking/list/detail/move/cancel pages, instructor bookings list |
 | `billing/` | Packages and credits (`credits.py`), Paystack client (`paystack.py`), checkout/verify/fulfil/refunds (`payments.py`), webhook, receipts, payment history |
 | `notifications/` | Email outbox with retries (`outbox.py`), who-gets-what (`events.py`), reminders, templates in `templates/notifications/email/` |
+| `dashboards/` | Family and instructor dashboards, month/week calendar, instructor students + private notes, payments overview |
 | `core/` | `/healthz`, rate-limit helper, template context |
 | `templates/`, `static/` | Base layout. `styles.css` is copied from the PHP site |
 | `render.yaml` | Render Blueprint for staging (web service + Postgres), not deployed yet |
@@ -84,5 +85,7 @@ CI (`.github/workflows/ci.yml`) runs lint, a missing-migrations check, tests on 
 | `SITE_URL` | yes | public address used for links in emails, e.g. `https://yourdomain` |
 | `EMAIL_PROVIDER` | for real email | `brevo` (then `BREVO_API_KEY`) or `smtp` (then `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`) |
 | `DEFAULT_FROM_EMAIL` | for real email | sender address, verified with your provider |
+
+Roles and the admin site: the **Admin** role has full access. The **Instructor** role (see `accounts/roles.py`) can use the admin to manage lesson types, prices, packages, availability, students, notes, FAQs, testimonials and site settings, and can *view* payments and refunds; sending refunds and activating packages are admin-only.
 
 Accounts: sign-up needs email verification. Signing up as student or parent is self-service; instructor and admin roles are set by an admin. The Admin role gets full Django admin access. Users imported from the PHP site keep their passwords (see `accounts/hashers.py`).

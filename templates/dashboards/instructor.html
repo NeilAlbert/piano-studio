@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}Instructor dashboard · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "dashboards/_nav.html" %}
+    <span class="eyebrow">Instructor</span>
+    <h1>Good {% now "A" as ampm %}{% if ampm == "AM" %}morning{% else %}afternoon{% endif %}, {{ user.first_name|default:"teacher" }}</h1>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-value">{{ today|length }}</div><div class="stat-label">Lessons today</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.students }}</div><div class="stat-label">Active students</div></div>
+      <div class="stat"><div class="stat-value">{% money stats.revenue %}</div><div class="stat-label">Paid online this month</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.awaiting_payment }}</div><div class="stat-label">Awaiting payment</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.completed }}</div><div class="stat-label">Completed this month</div></div>
+      <div class="stat"><div class="stat-value">{{ stats.cancelled }}</div><div class="stat-label">Cancelled this month</div></div>
+    </div>
+
+    {% if to_mark %}<div class="flash flash-info">{{ to_mark }} past lesson{{ to_mark|pluralize }} to mark as completed or no-show. <a href="{% url 'bookings:instructor_list' %}">Record them</a></div>{% endif %}
+    {% if stats.refunds_waiting %}<div class="flash flash-warning">{{ stats.refunds_waiting }} refund{{ stats.refunds_waiting|pluralize }} waiting for an admin. <a href="{% url 'dashboards:payments' %}">See payments</a></div>{% endif %}
+    {% if stats.new_messages %}<div class="flash flash-info">{{ stats.new_messages }} new website message{{ stats.new_messages|pluralize }}. <a href="{% url 'admin:content_contactmessage_changelist' %}?status__exact=new">Read</a></div>{% endif %}
+
+    <div class="grid grid-2" style="align-items:start">
+      <div class="panel">
+        <h2>Today — {% now "l j F" %}</h2>
+        <ul class="feature-list">{% for b in today %}<li><a href="{% url 'bookings:detail' b.pk %}"><strong>{{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</strong></a> {{ b.student.full_name }} · {{ b.lesson_type.name }} {% include "bookings/_status.html" %} <a class="hint" href="{% url 'dashboards:student' b.student_id %}">notes</a></li>{% empty %}<li class="hint">No lessons today.</li>{% endfor %}</ul>
+      </div>
+      <div class="panel">
+        <h2>Coming up</h2>
+        <ul class="feature-list">{% for b in next_up %}{% include "dashboards/_lesson_row.html" %}{% empty %}<li class="hint">Nothing booked yet.</li>{% endfor %}</ul>
+        <a class="btn btn-outline btn-sm" href="{% url 'dashboards:calendar' %}?view=week">This week</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

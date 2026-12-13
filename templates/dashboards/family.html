@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load studio %}
+{% block title %}My dashboard · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "dashboards/_nav.html" %}
+    <div class="panel-head">
+      <div><span class="eyebrow">Dashboard</span><h1 style="margin:0">Welcome, {{ user.first_name|default:user.email }}</h1></div>
+      <a class="btn btn-accent" href="{% url 'bookings:book' %}">Book a lesson</a>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-value">{{ upcoming_count }}</div><div class="stat-label">Upcoming lessons</div></div>
+      <div class="stat"><div class="stat-value">{{ credits_left }}</div><div class="stat-label">Package credits</div></div>
+      <div class="stat"><div class="stat-value">{{ unpaid|length }}</div><div class="stat-label">Awaiting payment</div></div>
+      <div class="stat"><div class="stat-value">{{ students|length }}</div><div class="stat-label">{% if user.role == "parent" %}Children{% else %}Student profiles{% endif %}</div></div>
+    </div>
+
+    {% if unpaid %}
+      <div class="flash flash-warning">{{ unpaid|length }} lesson{{ unpaid|pluralize }} reserved but not paid yet. <a href="{% url 'bookings:detail' unpaid.0.pk %}">Pay now</a> to keep {{ unpaid|pluralize:"it,them" }}.</div>
+    {% endif %}
+    {% if user.role == "parent" and not students %}
+      <div class="flash flash-info">Add your child's details to start booking. <a href="{% url 'students:list' %}">Add a child</a></div>
+    {% endif %}
+
+    <div class="grid grid-2" style="align-items:start">
+      <div class="panel">
+        <h2>Next lessons</h2>
+        <ul class="feature-list">{% for b in upcoming %}{% include "dashboards/_lesson_row.html" %}{% empty %}<li>No upcoming lessons. <a href="{% url 'bookings:book' %}">Book one</a>.</li>{% endfor %}</ul>
+        <a class="btn btn-outline btn-sm" href="{% url 'dashboards:calendar' %}">Open calendar</a>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>Credits</h2>
+          {% for p in credits %}<p>{{ p.package.name }}: <strong>{{ p.credits_remaining }}</strong> left{% if p.expires_at %} · until {{ p.expires_at|date:"j M Y" }}{% endif %}</p>{% empty %}<p class="hint">No credits. <a href="{% url 'billing:packages' %}">Packages save money on regular lessons.</a></p>{% endfor %}
+        </div>
+        <div class="panel">
+          <h2>Recent payments</h2>
+          <ul class="feature-list">{% for p in payments %}<li><a href="{% url 'billing:receipt' p.reference %}">{{ p.paid_at|date:"j M" }} — {% money p.amount %}</a> · {{ p.description }}</li>{% empty %}<li class="hint">None yet.</li>{% endfor %}</ul>
+        </div>
+      </div>
+    </div>
+
+    {% if recent %}
+    <div class="panel">
+      <h2>Recent lessons</h2>
+      <ul class="feature-list">{% for b in recent %}{% include "dashboards/_lesson_row.html" %}{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

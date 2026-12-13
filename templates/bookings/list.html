@@ -3,6 +3,7 @@
 {% block content %}
 <section class="section">
   <div class="container">
+    {% include "dashboards/_nav.html" %}
     <div class="panel-head">
       <div><span class="eyebrow">Lessons</span><h1 style="margin:0">My lessons</h1></div>
       <a class="btn btn-primary" href="{% url 'bookings:book' %}">Book a lesson</a>

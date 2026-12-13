@@ -1,0 +1,21 @@
+<nav class="dash-tabs" aria-label="Dashboard">
+  {% if user.role == "instructor" or user.role == "admin" %}
+    {% url 'accounts:instructor_home' as u1 %}{% url 'dashboards:calendar' as u2 %}{% url 'bookings:instructor_list' as u3 %}{% url 'dashboards:students' as u4 %}{% url 'scheduling:availability' as u5 %}{% url 'dashboards:payments' as u6 %}
+    <a href="{{ u1 }}"{% if request.path == u1 %} class="active" aria-current="page"{% endif %}>Overview</a>
+    <a href="{{ u2 }}"{% if request.path == u2 %} class="active" aria-current="page"{% endif %}>Calendar</a>
+    <a href="{{ u3 }}"{% if request.path == u3 %} class="active" aria-current="page"{% endif %}>Bookings</a>
+    <a href="{{ u4 }}"{% if request.path == u4 %} class="active" aria-current="page"{% endif %}>Students</a>
+    <a href="{{ u5 }}"{% if request.path == u5 %} class="active" aria-current="page"{% endif %}>Availability</a>
+    <a href="{{ u6 }}"{% if request.path == u6 %} class="active" aria-current="page"{% endif %}>Payments</a>
+    <a href="{% url 'admin:index' %}">Prices &amp; content</a>
+  {% else %}
+    {% url 'accounts:member_home' as u1 %}{% url 'dashboards:calendar' as u2 %}{% url 'bookings:list' as u3 %}{% url 'students:list' as u4 %}{% url 'billing:packages' as u5 %}{% url 'billing:history' as u6 %}
+    <a href="{{ u1 }}"{% if request.path == u1 %} class="active" aria-current="page"{% endif %}>Overview</a>
+    <a href="{{ u2 }}"{% if request.path == u2 %} class="active" aria-current="page"{% endif %}>Calendar</a>
+    <a href="{{ u3 }}"{% if request.path == u3 %} class="active" aria-current="page"{% endif %}>My lessons</a>
+    <a href="{{ u4 }}"{% if request.path == u4 %} class="active" aria-current="page"{% endif %}>{% if user.role == "parent" %}Children{% else %}My profile{% endif %}</a>
+    <a href="{{ u5 }}"{% if request.path == u5 %} class="active" aria-current="page"{% endif %}>Packages</a>
+    <a href="{{ u6 }}"{% if request.path == u6 %} class="active" aria-current="page"{% endif %}>Payments</a>
+    <a href="{% url 'accounts:profile' %}">Account</a>
+  {% endif %}
+</nav>

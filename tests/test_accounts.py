@@ -117,10 +117,21 @@ class TestRoles:
 
     def test_demoting_admin_revokes_access(self, make_user):
         user = make_user("owner@example.com", role=User.Role.ADMIN)
-        user.role = User.Role.INSTRUCTOR
+        user.role = User.Role.PARENT
         user.save()
         user.refresh_from_db()
         assert not user.is_staff and not user.is_superuser
+
+    def test_instructor_gets_limited_admin(self, make_user):
+        teacher = make_user("teacher@example.com", role=User.Role.INSTRUCTOR)
+        assert teacher.is_staff and not teacher.is_superuser
+        assert teacher.has_perm("catalog.change_lessontype") and teacher.has_perm("scheduling.add_availabilityrule")
+        assert teacher.has_perm("billing.view_payment") and not teacher.has_perm("billing.change_refund")
+        assert not teacher.has_perm("accounts.change_user")
+        teacher.role = User.Role.PARENT
+        teacher.save()
+        teacher = User.objects.get(pk=teacher.pk)  # fresh permission cache
+        assert not teacher.is_staff and not teacher.groups.exists()
 
     def test_dashboard_routes(self, client, make_user):
         cases = {

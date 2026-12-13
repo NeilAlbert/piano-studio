@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Calendar · {{ STUDIO_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {% include "dashboards/_nav.html" %}
+    <div class="panel-head">
+      <div><span class="eyebrow">Calendar</span><h1 style="margin:0">{{ grid.title }}</h1></div>
+      <div class="inline-actions">
+        <a class="btn btn-ghost btn-sm" href="?view={{ mode }}&date={{ grid.prev|date:'Y-m-d' }}{% if show_all %}&show=all{% endif %}" aria-label="Previous">←</a>
+        <a class="btn btn-outline btn-sm" href="?view={{ mode }}&date={{ today|date:'Y-m-d' }}{% if show_all %}&show=all{% endif %}">Today</a>
+        <a class="btn btn-ghost btn-sm" href="?view={{ mode }}&date={{ grid.next|date:'Y-m-d' }}{% if show_all %}&show=all{% endif %}" aria-label="Next">→</a>
+        <a class="btn btn-{% if mode == 'month' %}primary{% else %}outline{% endif %} btn-sm" href="?view=month&date={{ anchor|date:'Y-m-d' }}">Month</a>
+        <a class="btn btn-{% if mode == 'week' %}primary{% else %}outline{% endif %} btn-sm" href="?view=week&date={{ anchor|date:'Y-m-d' }}">Week</a>
+        <a class="btn btn-ghost btn-sm" href="?view={{ mode }}&date={{ anchor|date:'Y-m-d' }}{% if not show_all %}&show=all{% endif %}">{% if show_all %}Hide{% else %}Show{% endif %} cancelled</a>
+      </div>
+    </div>
+
+    {% if mode == "month" %}
+      <div class="table-wrap">
+        <table class="cal">
+          <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+          <tbody>
+            {% for week in grid.weeks %}
+              <tr>
+                {% for day in week %}
+                  <td class="{% if day.is_today %}cal-today{% endif %}{% if not day.in_month %} cal-outside{% endif %}">
+                    <span class="cal-day">{{ day.date.day }}</span>
+                    {% for ex in day.blocks %}<span class="cal-lesson cal-{% if ex.type == 'blocked' %}cancelled{% else %}confirmed{% endif %}" title="{{ ex.reason }}">{% if ex.type == 'blocked' %}Blocked{% else %}Extra{% endif %} {{ ex.hours_label }}</span>{% endfor %}
+                    {% for b in day.lessons %}
+                      <a class="cal-lesson cal-{{ b.status }}" href="{% url detail_name b.pk %}">{{ b.start_at|time:"H:i" }} {% if is_studio %}{{ b.student.first_name }}{% else %}{{ b.lesson_type.name }}{% endif %}</a>
+                    {% endfor %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% for day in grid.days %}
+        <div class="panel"{% if day.is_today %} style="border-color:var(--brass)"{% endif %}>
+          <h2 style="font-size:1.1rem;margin-bottom:.5rem">{{ day.date|date:"l j F" }}{% if day.is_today %} · today{% endif %}</h2>
+          {% for ex in day.blocks %}<p class="hint">{% if ex.type == 'blocked' %}Blocked{% else %}Extra hours{% endif %}: {{ ex.hours_label }}{% if ex.reason %} — {{ ex.reason }}{% endif %}</p>{% endfor %}
+          <ul class="feature-list" style="margin:0">
+            {% for b in day.lessons %}
+              <li><a href="{% url detail_name b.pk %}"><strong>{{ b.start_at|time:"H:i" }}–{{ b.end_at|time:"H:i" }}</strong></a> {{ b.student.full_name }} · {{ b.lesson_type.name }} {% include "bookings/_status.html" %}{% if is_studio %} <a class="hint" href="{% url 'dashboards:student' b.student_id %}">student</a>{% endif %}</li>
+            {% empty %}<li class="hint">No lessons.</li>{% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
